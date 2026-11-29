@@ -12,6 +12,15 @@
             <directory>tests/Feature</directory>
         </testsuite>
     </testsuites>
+    <!--
+        El grupo "redis" necesita un Redis real: la CI lo ejecuta en un paso propio
+        con la opcion group=redis de php artisan test. En Windows no hay Redis (ADR 0003).
+    -->
+    <groups>
+        <exclude>
+            <group>redis</group>
+        </exclude>
+    </groups>
     <source>
         <include>
             <directory>app</directory>

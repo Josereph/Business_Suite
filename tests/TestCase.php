@@ -31,4 +31,13 @@ abstract class TestCase extends BaseTestCase
 
         return $app;
     }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Las pruebas de backend no dependen de los recursos compilados: el job
+        // "frontend" de la CI verifica la compilación por separado (hallazgo H-002).
+        $this->withoutVite();
+    }
 }

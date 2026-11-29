@@ -27,6 +27,9 @@ return [
 
     'default_date_format' => env('BUSINESS_DEFAULT_DATE_FORMAT', 'd/m/Y'),
 
+    // Registro público de empresas (Fase 0: se construye antes y se abre al público en la fase comercial).
+    'registration_open' => (bool) env('BUSINESS_REGISTRATION_OPEN', true),
+
     /*
     | Escalas numéricas aprobadas (Fase 0, sección 4). Cualquier cambio requiere ADR.
     */

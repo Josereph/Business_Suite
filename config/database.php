@@ -91,6 +91,28 @@ return [
             ]) : [],
         ],
 
+        /*
+        | Solo pruebas: usuario con los mismos privilegios por tabla que la
+        | aplicación en producción, para verificar que la auditoría no se puede
+        | modificar ni borrar desde la aplicación (ADR 0004).
+        */
+        'mysql_test_app' => [
+            'driver' => 'mysql',
+            'host' => env('DB_HOST', '127.0.0.1'),
+            'port' => env('DB_PORT', '3306'),
+            'database' => env('DB_DATABASE', 'business_suite_test'),
+            'username' => env('DB_TEST_APP_USERNAME'),
+            'password' => env('DB_TEST_APP_PASSWORD'),
+            // Host de la cuenta en los GRANT ('localhost' en Windows; '%' en CI, donde la conexión llega por la red de Docker).
+            'grant_host' => env('DB_TEST_APP_GRANT_HOST', 'localhost'),
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_0900_ai_ci',
+            'prefix' => '',
+            'strict' => true,
+            'engine' => 'InnoDB',
+            'timezone' => '+00:00',
+        ],
+
         'mariadb' => [
             'driver' => 'mariadb',
             'url' => env('DB_URL'),

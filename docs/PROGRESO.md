@@ -2,15 +2,17 @@
 
 Última actualización: 29-11-2026
 
-Regla del repositorio: no se hacen commits ni push salvo autorización expresa. Todo el trabajo queda sin confirmar en el árbol de trabajo.
+Regla del repositorio: no se hacen commits ni push sin autorización expresa del dueño del producto. El commit `eeab295` (Entrega A) ya está en `origin/main`. Todo lo posterior, desde la Entrega B, está sin confirmar en el árbol de trabajo.
+
+> La puerta de la Fase 3 (Bloque 0, 29-11-2026) quedó **bloqueada** porque faltaban las entregas B a I. Según el prompt de la Fase 3 §4.4, el trabajo para completarlas se registra aquí como Fase 2. Estado de la puerta: [fase-3/MATRIZ-ACEPTACION.md](fase-3/MATRIZ-ACEPTACION.md).
 
 ## Resumen por entrega
 
 | Entrega | Estado |
 |---------|--------|
-| A — Preparación | **Terminada y verificada localmente.** CI escrita, pero no ejecutada porque no se ha hecho push |
-| B — Núcleo | Pendiente (siguiente) |
-| C — Catálogo y terceros | Pendiente |
+| A — Preparación | Verificada localmente (29-11-2026) en un segundo equipo, siguiendo la guía. Corregidos H-001 (PHP 8.3 en el lock) y H-002 (pruebas que dependían de `public/build`). CI sin resultado confirmado |
+| B — Núcleo | **Implementada y probada localmente.** Pendientes menores: logotipo y archivos (requieren el servicio de archivos, Entrega H), catálogos fiscales versionados y MFA (Entrega G) |
+| C — Catálogo y terceros | Pendiente (siguiente) |
 | D — Inventario | Pendiente |
 | E — Operaciones comerciales | Pendiente |
 | F — Inteligencia | Pendiente |
@@ -109,10 +111,10 @@ Pruebas incluidas:
 
 ### Limitaciones conocidas
 
-- **La CI no se ha ejecutado** porque no se ha hecho push (por regla del proyecto). La paridad con Linux y Redis queda sin verificar hasta que el workflow corra en GitHub.
+- La CI del commit `eeab295` no podía pasar: H-001 (lock con PHP 8.4) y H-002 (falta de `public/build` en el job backend). Ambos están corregidos en el árbol de trabajo, y la corrección se verificará cuando se autorice el commit.
 - No hay Redis local: ver [ADR 0003](adr/0003-redis-solo-en-ci-y-produccion.md).
 - No hay Docker: no se incluye `compose.yaml` porque no se podría probar aquí.
-- `php artisan pail` y `composer dev` dependen de pcntl, que no existe en Windows.
+- `php artisan pail` depende de pcntl, que no existe en Windows; `composer dev` ya no lo usa (H-005).
 - MySQL local no es un servicio: hay que arrancarlo con `mysql-dev.ps1 start`.
 
 ### Decisiones pendientes y dependencias externas
@@ -123,16 +125,85 @@ Ver [decisiones.md](decisiones.md), pendientes P1 a P10. Los más relevantes:
 - P2: confirmar que el repositorio es privado.
 - P3 y P4: DTE y Wompi quedan apagados.
 
+## Entrega B — Núcleo (29-11-2026)
+
+Diseño completo en [ADR 0005](adr/0005-tenencia-y-control-de-acceso.md).
+
+### Implementado
+
+- **Tenancy**: `CompanyContext`, `BelongsToCompany` con un `CompanyScope` que falla sin contexto, `ResolveCompanyContext` (membresía verificada en cada solicitud, antes de resolver los modelos de la URL), `MembershipDirectory` y FK compuestas con `TenantSchema`.
+- **Identidad**: `users` con ULID público. Membresías por empresa con roles y sucursales autorizadas.
+- **Autenticación**:
+  - Registro de empresa y propietario en una sola transacción.
+  - Inicio de sesión con bloqueo creciente y respuestas genéricas de tiempo constante; rotación de sesión.
+  - Verificación de correo.
+  - Recuperación de contraseña: token con hash, vencimiento y uso único; cierra las sesiones abiertas.
+  - Cambio de contraseña, listado y cierre remoto de sesiones, historial `auth_events`.
+  - Cambio de empresa auditado.
+- **Invitaciones**: token de 256 bits guardado como SHA-256, vence en 7 días, de un solo uso y con fila bloqueada al aceptar. El correo debe coincidir. Cuentan contra el límite de usuarios.
+- **RBAC**:
+  - Catálogo global de 13 permisos y 10 roles iniciales configurables.
+  - Permisos evaluados en el servidor (`Gate::before` + `can:`).
+  - Nadie concede permisos que no tiene; solo un propietario concede el rol propietario.
+  - El último propietario está protegido; una suspensión corta el acceso y cierra las sesiones.
+- **Auditoría**: `AuditLogger`, con antes y después, motivo, IP y sucursal. Es inmutable en el modelo y en MySQL: `db:grant-app` da a la aplicación solo `SELECT, INSERT`. Hay una pantalla de consulta con filtros en la zona horaria de la empresa.
+- **Límites de plan**:
+  - `EntitlementService`, con excepciones autorizadas que vencen.
+  - Límites de usuarios, sucursales y puntos de venta.
+  - El middleware `subscription` bloquea las escrituras cuando la suscripción vence, aunque sea a mitad de sesión (CR8).
+- **Empresa**: datos tributarios (NIT, NRC, actividad, dirección por departamento, municipio y distrito), zona horaria, formato de fecha y precios con o sin IVA.
+- **Sucursales y puntos de venta**: alta, edición, archivado con motivo, reactivación, responsable, código de establecimiento y de punto de venta (4 caracteres), y cambio de sucursal de trabajo.
+- **Interfaz**:
+  - Layout con navegación por permisos, selector de empresa y de sucursal, y menú de usuario.
+  - Componentes reutilizables y estados vacíos.
+  - Protección contra doble envío y confirmaciones.
+  - CSP estricta con nonce: sin scripts ni estilos en línea.
+  - Accesibilidad: salto al contenido, etiquetas, `aria-invalid` y foco visible.
+- **Seguridad**: cabeceras (CSP, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, HSTS bajo HTTPS); `Model::shouldBeStrict()` fuera de producción.
+- **Comandos**: `business:sync-catalog`, `business:create-owner` (sin contraseña fija) y `db:grant-app`.
+
+### Migraciones
+
+- `0001_01_01_000000_create_users_table` (reescrita: ULID, estado y último acceso; aún no había ninguna base desplegada).
+- `2026_11_29_000100_create_core_tables`: 19 tablas (plataforma, empresa, suscripción, acceso, sucursales, invitaciones, auditoría).
+- Verificado con `migrate:fresh --database=mysql_migrator`, `db:grant-app` (28 tablas, 4 de solo inserción) y `business:sync-catalog`.
+
+### Evidencia (29-11-2026, Windows 11 Home, PHP 8.4.28, MySQL 8.4.13)
+
+| Comprobación | Resultado |
+|--------------|-----------|
+| `php artisan test --env=testing` | **48 pruebas, 364 aserciones, todas aprobadas** |
+| `vendor/bin/phpstan analyse` (nivel 6) | sin errores |
+| `vendor/bin/pint` | aplicado |
+| `npm run build` | compilado (CSS de 322 kB, 48 kB con gzip; JS de 84 kB) |
+| `php artisan serve` + `GET /ingresar` | 200; CSP con nonce y recursos compilados con nonce; `/app` sin sesión → 302 a `/ingresar` |
+| `business:create-owner` | empresa creada y enlace enviado (`passwords.sent`) |
+| `php artisan test --group=redis` | **SIN VERIFICAR** en local (sin Redis en Windows); obligatorio en CI |
+
+Pruebas agregadas:
+
+- `Isolation/CrossCompanyAccessTest` (CR4): 16 rutas con identificadores ajenos, cuerpos con identificadores ajenos, sesión manipulada, FK compuesta y cobertura obligatoria de rutas.
+- `Architecture/SchemaConventionsTest`.
+- `Auth/RegistrationAndLoginTest`.
+- `Authorization/AccessControlTest`.
+- `Users/InvitationTest`.
+- `Entitlements/PlanLimitsTest` (incluye CR8).
+- `Audit/AuditImmutabilityTest` (privilegios reales de MySQL).
+- `Ui/PageRenderingTest`: todas las pantallas GET, con CSP sin `unsafe-inline` y sin estilos en línea.
+- `Infrastructure/RedisIntegrationTest`.
+
 ## Próxima entrega
 
-**Entrega B — Núcleo**:
+**Entrega C — Catálogo y terceros**:
 
-- Estructura `app/Core` y `app/Modules`.
-- Tenancy con `company_id`, contexto de empresa, scopes obligatorios y FK compuestas.
-- Identidad con ULID y membresías.
-- Autenticación completa.
-- RBAC.
-- Auditoría inmutable con grants por tabla.
-- Servicio de entitlements.
-- Empresas, sucursales y puntos de venta.
-- Primeras pruebas de aislamiento con dos empresas.
+- Productos y servicios, categorías, marcas, unidades y conversiones, y presentaciones.
+- Motor de impuestos versionado (pendiente P5 para retención y percepción).
+- Historial de precios.
+- Clientes y proveedores con CRM básico.
+- Importación CSV con vista previa (CR9).
+
+Antes de continuar se necesita del dueño del producto:
+
+- Autorización para hacer commit y push, para que la CI valide H-001, H-002 y H-004.
+- `Prompt-maestro-original.md` (P1).
+- Confirmar que el repositorio es privado (P2).

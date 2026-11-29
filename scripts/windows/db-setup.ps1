@@ -32,23 +32,32 @@ function New-Secret([int]$n = 32) {
     -join ($bytes | ForEach-Object { $chars[$_ % $chars.Length] })
 }
 
-$pwMigrator = New-Secret; $pwApp = New-Secret; $pwTest = New-Secret
+$pwMigrator = New-Secret; $pwApp = New-Secret; $pwTest = New-Secret; $pwTestApp = New-Secret
 
+# El migrador tiene GRANT OPTION para aplicar los privilegios por tabla del usuario de la
+# aplicación (php artisan db:grant-app). bs_app NO recibe DML a nivel de base: lo recibe
+# tabla por tabla, de modo que la auditoría sea solo inserción (ADR 0004).
+# bs_test_app reproduce esos privilegios en la base de pruebas para probarlos.
 $sql = @"
 CREATE DATABASE IF NOT EXISTS business_suite CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 CREATE DATABASE IF NOT EXISTS business_suite_test CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 
 CREATE USER IF NOT EXISTS 'bs_migrator'@'localhost' IDENTIFIED BY '$pwMigrator';
 ALTER USER 'bs_migrator'@'localhost' IDENTIFIED BY '$pwMigrator';
-GRANT ALL PRIVILEGES ON business_suite.* TO 'bs_migrator'@'localhost';
+GRANT ALL PRIVILEGES ON business_suite.* TO 'bs_migrator'@'localhost' WITH GRANT OPTION;
 
 CREATE USER IF NOT EXISTS 'bs_app'@'localhost' IDENTIFIED BY '$pwApp';
 ALTER USER 'bs_app'@'localhost' IDENTIFIED BY '$pwApp';
-GRANT SELECT, INSERT, UPDATE, DELETE, CREATE TEMPORARY TABLES, LOCK TABLES, EXECUTE ON business_suite.* TO 'bs_app'@'localhost';
+REVOKE IF EXISTS SELECT, INSERT, UPDATE, DELETE ON business_suite.* FROM 'bs_app'@'localhost';
+GRANT CREATE TEMPORARY TABLES, LOCK TABLES, EXECUTE ON business_suite.* TO 'bs_app'@'localhost';
 
 CREATE USER IF NOT EXISTS 'bs_test'@'localhost' IDENTIFIED BY '$pwTest';
 ALTER USER 'bs_test'@'localhost' IDENTIFIED BY '$pwTest';
-GRANT ALL PRIVILEGES ON business_suite_test.* TO 'bs_test'@'localhost';
+GRANT ALL PRIVILEGES ON business_suite_test.* TO 'bs_test'@'localhost' WITH GRANT OPTION;
+
+CREATE USER IF NOT EXISTS 'bs_test_app'@'localhost' IDENTIFIED BY '$pwTestApp';
+ALTER USER 'bs_test_app'@'localhost' IDENTIFIED BY '$pwTestApp';
+GRANT CREATE TEMPORARY TABLES, LOCK TABLES, EXECUTE ON business_suite_test.* TO 'bs_test_app'@'localhost';
 
 FLUSH PRIVILEGES;
 "@
@@ -88,5 +97,7 @@ Set-EnvValue $testFile 'DB_USERNAME' 'bs_test'
 Set-EnvValue $testFile 'DB_PASSWORD' $pwTest
 Set-EnvValue $testFile 'DB_MIGRATOR_USERNAME' 'bs_test'
 Set-EnvValue $testFile 'DB_MIGRATOR_PASSWORD' $pwTest
+Set-EnvValue $testFile 'DB_TEST_APP_USERNAME' 'bs_test_app'
+Set-EnvValue $testFile 'DB_TEST_APP_PASSWORD' $pwTestApp
 
 Write-Host 'Bases y usuarios listos. Credenciales escritas en .env y .env.testing (ignorados por Git).'

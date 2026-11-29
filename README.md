@@ -5,7 +5,7 @@ Plataforma integral de gestión empresarial. Controla tu negocio. Impulsa su cre
 
 ## Estado
 
-Fase 2, Entrega A (preparación del entorno). El detalle está en [docs/PROGRESO.md](docs/PROGRESO.md).
+Fase 2: entregas A (entorno) y B (núcleo: multiempresa, autenticación, roles y permisos, auditoría, límites de plan, sucursales) implementadas y probadas localmente. La puerta de la Fase 3 sigue bloqueada hasta completar las entregas C a I. El detalle está en [docs/PROGRESO.md](docs/PROGRESO.md) y [docs/fase-3/](docs/fase-3/).
 
 ## Tecnología
 

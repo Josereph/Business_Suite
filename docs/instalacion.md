@@ -23,7 +23,7 @@ powershell -ExecutionPolicy Bypass -File scripts\windows\install-devtools.ps1
 # 5. Dependencias, clave de la aplicación, migraciones y frontend
 composer install
 php artisan key:generate
-composer migrate                # ejecuta las migraciones con el usuario migrador
+composer migrate                # migraciones (usuario migrador) + privilegios por tabla + catálogo del sistema
 npm install
 npm run build
 ```
@@ -52,16 +52,28 @@ composer check      # las tres anteriores
 
 Las pruebas solo arrancan si `APP_ENV=testing` y la base termina en `_test` (ver [tests/TestCase.php](../tests/TestCase.php)). No pueden ejecutarse por error sobre la base de desarrollo ni sobre la de producción.
 
+Las pruebas que necesitan Redis forman el grupo `redis`. `phpunit.xml` las excluye porque en Windows no hay Redis (ADR 0003); la CI las ejecuta con `php artisan test --group=redis`.
+
 ### Usuario propietario inicial
 
-El registro de empresa y propietario se construye en la Entrega B. No existe ninguna contraseña administrativa en el código.
+```powershell
+php artisan business:create-owner --email=dueno@empresa.com --name="Nombre" --company="Nombre comercial"
+```
+
+El comando crea la empresa completa: suscripción con el plan de registro, diez roles iniciales, la membresía de propietario, la casa matriz y la caja principal. **No fija ninguna contraseña**: envía al correo un enlace de un solo uso para definirla. En desarrollo el correo se escribe en `storage/logs/laravel-*.log` (`MAIL_MAILER=log`).
+
+También se puede registrar una empresa desde `/registro`, salvo que `BUSINESS_REGISTRATION_OPEN=false`.
+
+### Actualizar un entorno anterior a la Entrega B
+
+La Entrega B cambia los privilegios de MySQL: el migrador necesita `GRANT OPTION` y existe el usuario de pruebas `bs_test_app`. Vuelve a ejecutar `.\scripts\windows\db-setup.ps1` (regenera las credenciales en `.env` y `.env.testing`) y después `composer migrate`. La migración inicial de `users` cambió, así que en desarrollo usa `php artisan migrate:fresh --database=mysql_migrator`, seguido de `php artisan db:grant-app` y `php artisan business:sync-catalog`.
 
 ## Separación de entornos
 
 | Entorno | Archivo | Base | Notas |
 |---------|---------|------|-------|
-| Desarrollo | `.env` | `business_suite` | Usuario `bs_app` (DML) y `bs_migrator` (DDL) |
-| Pruebas | `.env.testing` | `business_suite_test` | Usuario `bs_test`; la suite se niega a correr sobre otra base |
+| Desarrollo | `.env` | `business_suite` | Usuario `bs_app` (DML por tabla; auditoría solo `SELECT, INSERT`) y `bs_migrator` (DDL y `GRANT OPTION`) |
+| Pruebas | `.env.testing` | `business_suite_test` | Usuario `bs_test`; `bs_test_app` reproduce los privilegios de la aplicación para probarlos. La suite se niega a correr sobre otra base |
 | Producción | `.env` en el servidor | definida en el despliegue | `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`, Redis y SMTP reales |
 
 Ningún archivo `.env*` con valores reales entra en Git. Solo se versionan `.env.example` y `.env.testing.example`.

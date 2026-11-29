@@ -50,15 +50,24 @@ jobs:
       DB_PASSWORD: ci-test-password
       DB_MIGRATOR_USERNAME: bs_test
       DB_MIGRATOR_PASSWORD: ci-test-password
+      DB_TEST_APP_USERNAME: bs_test_app
+      DB_TEST_APP_PASSWORD: ci-test-app-password
+      DB_TEST_APP_GRANT_HOST: '%'
       REDIS_HOST: 127.0.0.1
       REDIS_CLIENT: phpredis
 
     steps:
       - uses: actions/checkout@v5
 
-      - name: Configurar MySQL (UTC y modo estricto)
+      - name: Configurar MySQL (UTC, privilegios como en ADR 0004)
         run: |
-          mysql -h127.0.0.1 -uroot -pci-root-password -e "SELECT VERSION(); SET GLOBAL time_zone = '+00:00';"
+          mysql -h127.0.0.1 -uroot -pci-root-password -e "
+            SELECT VERSION();
+            SET GLOBAL time_zone = '+00:00';
+            GRANT ALL PRIVILEGES ON business_suite_test.* TO 'bs_test'@'%' WITH GRANT OPTION;
+            CREATE USER IF NOT EXISTS 'bs_test_app'@'%' IDENTIFIED BY 'ci-test-app-password';
+            GRANT CREATE TEMPORARY TABLES, LOCK TABLES, EXECUTE ON business_suite_test.* TO 'bs_test_app'@'%';
+            FLUSH PRIVILEGES;"
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -99,8 +108,16 @@ jobs:
           php artisan migrate:rollback --database=mysql_migrator --force --env=testing
           php artisan migrate --database=mysql_migrator --force --env=testing
 
+      - name: Privilegios por tabla y catálogo del sistema
+        run: |
+          php artisan db:grant-app --app-user=bs_test_app --host=% --env=testing
+          php artisan business:sync-catalog --env=testing
+
       - name: Pruebas automatizadas
         run: php artisan test --env=testing
+
+      - name: Pruebas contra Redis real (caché, bloqueos, colas)
+        run: php artisan test --env=testing --group=redis
 
   frontend:
     name: Frontend

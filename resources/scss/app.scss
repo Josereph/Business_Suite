@@ -12,11 +12,4 @@ $bootstrap-icons-font-dir: 'bootstrap-icons/font/fonts';
     outline-offset: 2px;
 }
 
-.bs-brand-mark {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    color: $bs-brand-900;
-}
+@import 'layout';
