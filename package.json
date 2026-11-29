@@ -1,0 +1,24 @@
+{
+    "$schema": "https://www.schemastore.org/package.json",
+    "name": "business-suite",
+    "private": true,
+    "type": "module",
+    "engines": {
+        "node": ">=24"
+    },
+    "scripts": {
+        "build": "vite build",
+        "dev": "vite"
+    },
+    "dependencies": {
+        "@popperjs/core": "^2.11.8",
+        "bootstrap": "^5.3.9",
+        "bootstrap-icons": "^1.13.2"
+    },
+    "devDependencies": {
+        "concurrently": "^10.0.7",
+        "laravel-vite-plugin": "^3.2.1",
+        "sass": "^1.108.2",
+        "vite": "^8.4.0"
+    }
+}

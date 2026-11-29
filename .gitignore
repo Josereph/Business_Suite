@@ -1,0 +1,52 @@
+# --- Secretos y entornos (NUNCA subir) ---------------------------------------
+.env
+.env.*
+!.env.example
+!.env.testing.example
+/auth.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+/storage/*.key
+/secrets/
+
+# --- Respaldos y volcados (pueden contener datos sensibles) -------------------
+/backups/
+*.sql
+*.sql.gz
+*.sql.gpg
+*.dump
+!/scripts/**/*.sql
+!/database/**/*.sql
+*.age
+
+# --- Dependencias y compilados -------------------------------------------------
+/vendor
+/node_modules
+/public/build
+/public/hot
+/public/storage
+
+# --- Cachés y herramientas -----------------------------------------------------
+*.log
+.phpunit.result.cache
+/.phpunit.cache
+/.phpstan.cache
+/storage/pail
+/database/*.sqlite
+/coverage
+.php-cs-fixer.cache
+.phpactor.json
+Homestead.json
+Homestead.yaml
+
+# --- Editores y sistema --------------------------------------------------------
+/.fleet
+/.idea
+/.nova
+/.vscode
+/.zed
+.DS_Store
+Thumbs.db

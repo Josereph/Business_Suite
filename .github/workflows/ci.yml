@@ -1,0 +1,118 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: PHP ${{ matrix.php }} · MySQL 8.4
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        # 8.4 es la versión de producción (D4); 8.3 verifica la compatibilidad exigida.
+        php: ['8.4', '8.3']
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root-password
+          MYSQL_DATABASE: business_suite_test
+          MYSQL_USER: bs_test
+          MYSQL_PASSWORD: ci-test-password
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci-root-password"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+      redis:
+        image: redis:8
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd="redis-cli ping" --health-interval=5s --health-timeout=3s --health-retries=20
+
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: business_suite_test
+      DB_USERNAME: bs_test
+      DB_PASSWORD: ci-test-password
+      DB_MIGRATOR_USERNAME: bs_test
+      DB_MIGRATOR_PASSWORD: ci-test-password
+      REDIS_HOST: 127.0.0.1
+      REDIS_CLIENT: phpredis
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Configurar MySQL (UTC y modo estricto)
+        run: |
+          mysql -h127.0.0.1 -uroot -pci-root-password -e "SELECT VERSION(); SET GLOBAL time_zone = '+00:00';"
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: bcmath, intl, mbstring, pdo_mysql, sodium, gd, zip, fileinfo, redis
+          coverage: none
+          tools: composer:v2
+
+      - name: Validar composer.json
+        run: composer validate --strict --no-check-publish
+
+      - name: Cache de Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ matrix.php }}-${{ hashFiles('composer.lock') }}
+
+      - name: Instalar dependencias PHP
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Auditoría de dependencias PHP
+        run: composer audit --no-interaction
+
+      - name: Formato (Pint)
+        run: vendor/bin/pint --test
+
+      - name: Análisis estático (Larastan)
+        run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+
+      - name: Preparar entorno de pruebas
+        run: cp .env.testing.example .env.testing
+
+      - name: Migraciones desde cero (MySQL 8.4)
+        run: php artisan migrate:fresh --database=mysql_migrator --force --env=testing
+
+      - name: Reversibilidad de migraciones
+        run: |
+          php artisan migrate:rollback --database=mysql_migrator --force --env=testing
+          php artisan migrate --database=mysql_migrator --force --env=testing
+
+      - name: Pruebas automatizadas
+        run: php artisan test --env=testing
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci
+      - name: Auditoría de dependencias npm
+        run: npm audit --audit-level=moderate
+      - name: Compilación
+        run: npm run build

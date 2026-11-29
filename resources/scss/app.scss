@@ -1,0 +1,22 @@
+// BUSINESS SUITE — hoja de estilos principal
+@import 'tokens';
+@import 'bootstrap/scss/bootstrap';
+
+// Bootstrap Icons: fuentes empaquetadas por Vite (sin CDN).
+$bootstrap-icons-font-dir: 'bootstrap-icons/font/fonts';
+@import 'bootstrap-icons/font/bootstrap-icons';
+
+// Foco visible y consistente para navegación con teclado (accesibilidad).
+:focus-visible {
+    outline: 3px solid rgba($primary, 0.45);
+    outline-offset: 2px;
+}
+
+.bs-brand-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: $bs-brand-900;
+}

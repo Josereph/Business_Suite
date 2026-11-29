@@ -1,0 +1,48 @@
+// =============================================================================
+// BUSINESS SUITE — tokens de diseño
+// Fuente única de color, tipografía y espaciado. Se aplican sobre Bootstrap 5
+// antes de importarlo, de modo que todos los componentes heredan la marca.
+// =============================================================================
+
+// Marca: azul profundo (confianza) + verde azulado (crecimiento).
+$bs-brand-900: #0b1f3a;
+$bs-brand-700: #163a6b;
+$bs-brand-600: #1d4e89;
+$bs-brand-500: #2563a8;
+$bs-brand-100: #e6eef8;
+$bs-accent-600: #0f766e;
+
+// Neutros
+$bs-gray-50: #f7f8fa;
+$bs-gray-100: #eef0f3;
+$bs-gray-300: #d4d9e0;
+$bs-gray-600: #5b6573;
+$bs-gray-800: #2a313c;
+
+// Mapeo a variables de Bootstrap
+$primary: $bs-brand-600;
+$secondary: $bs-gray-600;
+$success: #15803d;
+$info: #0e7490;
+$warning: #b45309;
+$danger: #b91c1c;
+$light: $bs-gray-50;
+$dark: $bs-brand-900;
+
+$body-bg: $bs-gray-50;
+$body-color: $bs-gray-800;
+
+// Tipografía: pila del sistema (sin fuentes externas, compatible con CSP estricta).
+$font-family-sans-serif: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+$font-size-base: 0.9375rem;
+$headings-font-weight: 600;
+
+$border-radius: 0.5rem;
+$border-radius-sm: 0.375rem;
+$border-radius-lg: 0.75rem;
+
+$enable-shadows: false;
+$enable-negative-margins: true;
+
+// Contraste mínimo AA para texto sobre colores de marca.
+$min-contrast-ratio: 4.5;

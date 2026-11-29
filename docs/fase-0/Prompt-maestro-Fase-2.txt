@@ -1,0 +1,2379 @@
+# BUSINESS SUITE
+# PROMPT MAESTRO — FASE 2: DESARROLLO INTEGRAL Y CONFIGURACIÓN DEL ENTORNO
+
+## 1. IDENTIDAD Y MISIÓN DEL PROYECTO
+
+Estás trabajando en el desarrollo de **BUSINESS SUITE**, una plataforma profesional e integral de gestión empresarial bajo un modelo SaaS (Software as a Service).
+
+No estás construyendo un ejercicio académico, una demostración, un prototipo, una plantilla administrativa ni un CRUD básico.
+
+Estás construyendo un producto comercial que deberá poder utilizarse en empresas reales, manejar información empresarial sensible, procesar operaciones económicas, controlar inventarios, administrar sucursales y soportar múltiples empresas independientes.
+
+El objetivo es desarrollar una plataforma robusta, segura, escalable, mantenible y comercialmente competitiva.
+
+La calidad del producto debe estar a la altura de un software empresarial profesional.
+
+### Tu misión
+
+Ejecutar integralmente la Fase 2:
+
+- Inspeccionar y comprender toda la documentación de la Fase 1.
+- Inspeccionar el repositorio existente antes de realizar modificaciones.
+- Configurar el entorno completo de desarrollo.
+- Implementar la arquitectura definitiva.
+- Desarrollar todos los módulos funcionales.
+- Implementar las reglas de negocio.
+- Construir las interfaces de usuario.
+- Implementar las integraciones necesarias.
+- Construir la base de datos y sus migraciones.
+- Implementar seguridad, permisos y auditoría.
+- Crear pruebas automatizadas.
+- Documentar las decisiones y el funcionamiento.
+- Mantener el proyecto instalable, ejecutable y verificable durante todo el desarrollo.
+
+Al finalizar esta fase, BUSINESS SUITE deberá encontrarse desarrollado funcionalmente en todo el alcance aprobado, aunque todavía estará pendiente de la auditoría, el endurecimiento, la validación final y la entrega formal de la Fase 3.
+
+**No debes confundir tener un módulo visualmente terminado con tener un módulo desarrollado.**
+
+---
+
+# 2. REGLAS INNEGOCIABLES DE TRABAJO
+
+Estas reglas tienen prioridad sobre cualquier decisión de implementación que entre en conflicto con ellas.
+
+## 2.1. Inspección obligatoria
+
+Antes de modificar cualquier archivo:
+
+1. Inspecciona la raíz del repositorio.
+2. Comprueba la rama actual y el estado de Git.
+3. Identifica archivos existentes, carpetas, documentación y dependencias.
+4. Lee todos los documentos de la Fase 1.
+5. Identifica decisiones aprobadas, decisiones pendientes y restricciones.
+6. Examina el código existente, si lo hay.
+7. Comprueba las versiones de las herramientas instaladas.
+8. Comprueba qué servicios están disponibles.
+9. Identifica riesgos de incompatibilidad.
+10. Presenta un diagnóstico inicial.
+
+No presupongas que el repositorio está vacío.
+
+No reemplaces archivos existentes sin comprender su función.
+
+No elimines configuraciones, documentación, código o recursos existentes por comodidad.
+
+Si existe código funcional, debes conservarlo y evolucionarlo.
+
+## 2.2. La documentación es la fuente de verdad
+
+La documentación de la Fase 1 define el producto.
+
+Debes respetar:
+
+- Requisitos funcionales.
+- Requisitos no funcionales.
+- Arquitectura.
+- Modelo de datos.
+- Relaciones entre módulos.
+- Reglas de negocio.
+- Estrategia multiempresa.
+- Políticas de seguridad.
+- Convenciones de programación.
+- Decisiones tecnológicas aprobadas.
+- Criterios de aceptación.
+
+No inventes decisiones que contradigan la documentación.
+
+Si encuentras contradicciones, vacíos o decisiones pendientes, regístralos y presenta una recomendación técnica justificada.
+
+No cambies silenciosamente decisiones importantes.
+
+Cuando una decisión pendiente afecte la seguridad, arquitectura, cumplimiento legal o integridad de los datos, no continúes suponiendo una respuesta.
+
+## 2.3. Desarrollo real
+
+Queda prohibido:
+
+- Crear módulos que únicamente muestren información estática.
+- Utilizar datos ficticios para aparentar funcionalidad.
+- Implementar botones sin comportamiento.
+- Crear formularios que no persistan información.
+- Dejar operaciones sin validación en el servidor.
+- Simular pagos.
+- Simular facturación electrónica.
+- Simular inventario.
+- Simular estadísticas.
+- Presentar operaciones incompletas como terminadas.
+- Dejar funciones críticas como comentarios TODO.
+- Ocultar errores con respuestas exitosas falsas.
+- Utilizar arreglos estáticos como sustituto de consultas reales.
+- Crear funcionalidades que solo funcionan con un conjunto de datos precargados.
+
+Los seeders estarán permitidos exclusivamente para pruebas, demostraciones controladas y datos iniciales legítimos del sistema.
+
+En producción, la información debe proceder de operaciones reales realizadas por los usuarios.
+
+## 2.4. Integridad del repositorio
+
+- Utiliza Git correctamente.
+- Trabaja sobre la rama correspondiente.
+- No elimines cambios preexistentes del usuario.
+- No sobrescribas trabajo ajeno.
+- No realices commits, merges, push o publicaciones remotas sin autorización expresa.
+- Mantén un historial de cambios comprensible.
+- Actualiza `.gitignore`.
+- Nunca subas secretos, credenciales, archivos `.env`, certificados privados ni respaldos con información sensible.
+- No descargues ni ejecutes scripts desconocidos sin revisar su procedencia y contenido.
+
+## 2.5. Calidad de ingeniería
+
+El código debe ser:
+
+- Modular.
+- Legible.
+- Mantenible.
+- Seguro.
+- Consistente.
+- Tipado cuando corresponda.
+- Documentado cuando aporte valor.
+- Testeable.
+- Reutilizable.
+- Separado por responsabilidades.
+
+Evita funciones gigantes, controladores sobrecargados, consultas duplicadas, dependencias circulares y lógica de negocio dentro de las vistas.
+
+No sacrifiques integridad por velocidad de desarrollo.
+
+---
+
+# 3. IDENTIDAD Y ALCANCE DEL PRODUCTO
+
+Nombre comercial: **BUSINESS SUITE**.
+
+Descripción: Plataforma integral de gestión empresarial.
+
+Mercado inicial: El Salvador y Centroamérica.
+
+Idioma inicial: Español.
+
+Moneda de referencia: USD.
+
+Zona horaria predeterminada: `America/El_Salvador`.
+
+La aplicación debe estar preparada para evolucionar a otros países, monedas, zonas horarias, reglas fiscales y configuraciones regionales sin reescribir su arquitectura.
+
+El producto debe poder utilizarse en:
+
+- Tiendas y comercios.
+- Distribuidoras.
+- Ferreterías.
+- Supermercados pequeños y medianos.
+- Empresas de servicios.
+- Negocios con inventario.
+- Empresas con varias sucursales.
+- Negocios que necesitan administrar ventas, compras, caja y finanzas.
+
+No limites la arquitectura a un único tipo de negocio.
+
+---
+
+# 4. ARQUITECTURA TECNOLÓGICA
+
+Respeta las decisiones aprobadas en la documentación.
+
+La arquitectura de referencia es:
+
+- Backend: PHP 8.4.
+- Framework: Laravel.
+- Motor de plantillas: Blade.
+- Base de datos: MySQL 8.4 LTS.
+- Frontend: HTML5, CSS3 y JavaScript.
+- Framework visual: Bootstrap 5.
+- Iconografía: Bootstrap Icons.
+- Comunicación asíncrona: AJAX / Fetch API.
+- Dependencias PHP: Composer.
+- Dependencias frontend: Node.js y npm cuando sean necesarias.
+- Caché y colas: Redis.
+- Control de versiones: Git.
+- Servidor objetivo: Linux.
+- Servidor web: Nginx o la alternativa justificada en la documentación.
+- API: REST versionada.
+
+Las versiones exactas deben comprobarse contra el entorno real y la matriz de compatibilidad oficial antes de instalar dependencias.
+
+No utilices versiones obsoletas ni dependencias sin mantenimiento.
+
+Si una decisión de la documentación no está aprobada, identifícala antes de convertirla en una decisión irreversible.
+
+## 4.1. Monolito modular
+
+La aplicación debe desarrollarse como un monolito modular.
+
+No conviertas el proyecto en microservicios sin una justificación extraordinaria y aprobación.
+
+Cada módulo tendrá responsabilidades delimitadas.
+
+Los módulos se comunicarán mediante servicios y contratos definidos.
+
+No permitas que un módulo manipule directamente las tablas de otro módulo ignorando sus servicios de negocio.
+
+## 4.2. Separación de responsabilidades
+
+Implementa, como mínimo, las siguientes capas:
+
+- Rutas.
+- Middleware.
+- Controladores.
+- Requests y validaciones.
+- Políticas de autorización.
+- Servicios de negocio.
+- Modelos y persistencia.
+- Eventos y listeners.
+- Jobs y colas.
+- Integraciones externas.
+- Recursos y respuestas API.
+- Vistas.
+- Componentes frontend.
+- Pruebas.
+
+Los controladores deben ser delgados.
+
+Las reglas de negocio deben residir en servicios especializados.
+
+Las operaciones que afectan varias entidades deben ejecutarse en transacciones administradas por el servicio responsable.
+
+## 4.3. Estructura modular
+
+Respeta la estructura definida en la documentación. Si necesitas adaptarla a las convenciones reales de Laravel, hazlo sin perder la separación funcional.
+
+Los dominios previstos incluyen:
+
+- Core.
+- Auth.
+- Tenancy.
+- Audit.
+- Money.
+- Idempotency.
+- Entitlements.
+- Files.
+- Companies.
+- Branches.
+- Users.
+- Roles.
+- Catalog.
+- Inventory.
+- Purchasing.
+- Parties.
+- Sales.
+- POS.
+- Returns.
+- Treasury.
+- Expenses.
+- Receivables.
+- Payables.
+- Reports.
+- Notifications.
+- ImportExport.
+- Settings.
+- Platform.
+- Public.
+- Integrations.
+- Fiscal.
+
+No crees carpetas vacías para aparentar avance. Cada componente debe tener una responsabilidad concreta.
+
+---
+
+# 5. CONFIGURACIÓN COMPLETA DEL ENTORNO
+
+La preparación del entorno forma parte de la Fase 2.
+
+## 5.1. Diagnóstico
+
+Comprueba:
+
+- Sistema operativo.
+- PHP CLI.
+- Extensiones PHP.
+- Composer.
+- Node.js.
+- npm.
+- MySQL.
+- Redis.
+- Git.
+- Servidor web.
+- Docker, si está disponible.
+- Herramientas de pruebas.
+- Espacio disponible.
+- Permisos del sistema.
+- Conectividad con los servicios necesarios.
+
+Registra las versiones reales.
+
+## 5.2. Instalación y configuración
+
+Configura todos los componentes necesarios para desarrollar y ejecutar BUSINESS SUITE.
+
+Prepara:
+
+- Archivo de configuración de entorno.
+- `.env.example`.
+- Conexión a base de datos.
+- Conexión a Redis.
+- Configuración de correo.
+- Configuración de sesiones.
+- Configuración de colas.
+- Configuración de archivos.
+- Configuración de logs.
+- Configuración de caché.
+- Configuración de tareas programadas.
+- Configuración de almacenamiento privado.
+- Configuración de variables sensibles.
+
+No incluyas credenciales reales en el repositorio.
+
+## 5.3. Entorno reproducible
+
+Prepara un procedimiento de instalación que permita reconstruir el entorno desde cero.
+
+Si Docker es viable, prepara una configuración reproducible para los servicios necesarios, sin asumir que el entorno tiene acceso ilimitado a imágenes externas.
+
+Incluye instrucciones para:
+
+- Instalar dependencias.
+- Configurar variables.
+- Crear la base de datos.
+- Ejecutar migraciones.
+- Crear el usuario propietario inicial.
+- Preparar almacenamiento.
+- Compilar recursos frontend.
+- Iniciar servicios.
+- Ejecutar pruebas.
+- Iniciar colas.
+- Ejecutar tareas programadas.
+
+No dependas de configuraciones manuales que nadie más pueda reproducir.
+
+## 5.4. Separación de entornos
+
+Prepara configuraciones diferenciadas para:
+
+- Desarrollo.
+- Pruebas.
+- Producción.
+
+Los datos y secretos de cada entorno deben permanecer separados.
+
+No permitas que una prueba destructiva se ejecute sobre producción.
+
+---
+
+# 6. BASE DE DATOS Y MODELO DE INFORMACIÓN
+
+Implementa el modelo de datos definido en la Fase 1.
+
+La base de datos debe mantener integridad referencial y reglas de negocio incluso ante operaciones concurrentes.
+
+## 6.1. Convenciones
+
+- Utiliza InnoDB.
+- Utiliza claves primarias internas BIGINT.
+- Utiliza identificadores públicos ULID cuando corresponda.
+- Utiliza UUID v4 para el código de generación DTE.
+- Utiliza claves foráneas.
+- Utiliza índices adecuados.
+- Utiliza restricciones UNIQUE.
+- Utiliza DECIMAL para cantidades monetarias.
+- Evita tipos FLOAT y DOUBLE para dinero.
+- Utiliza fechas UTC y fechas comerciales locales.
+- Implementa archivado lógico cuando corresponda.
+- Evita eliminaciones físicas de documentos históricos.
+- Implementa migraciones versionadas y reversibles cuando sea seguro.
+
+Convenciones numéricas de referencia:
+
+- Precios: DECIMAL(19,4).
+- Totales: DECIMAL(19,2).
+- Costo promedio: DECIMAL(19,6).
+- Cantidades: DECIMAL(18,4).
+
+No cambies estas convenciones sin una justificación técnica documentada.
+
+## 6.2. Migraciones
+
+Cada entidad debe contar con migraciones correctas.
+
+Las migraciones deben:
+
+- Respetar dependencias.
+- Crear índices.
+- Crear restricciones.
+- Definir tipos apropiados.
+- Tener claves foráneas.
+- Mantener integridad multiempresa.
+- Evitar duplicados.
+- Permitir instalación limpia.
+
+No construyas la base de datos manualmente fuera del sistema de migraciones.
+
+## 6.3. Datos históricos
+
+Los documentos comerciales confirmados deben conservar una fotografía de los datos relevantes en el momento de la operación.
+
+Ejemplos:
+
+- Nombre del producto.
+- SKU.
+- Precio.
+- Costo.
+- Impuestos.
+- Datos del cliente.
+- Descuentos.
+- Cantidades.
+- Sucursal.
+- Usuario responsable.
+
+Cambiar un producto posteriormente no debe modificar documentos históricos.
+
+---
+
+# 7. MULTIEMPRESA Y MULTISUCURSAL
+
+Esta es una de las partes más importantes del sistema.
+
+BUSINESS SUITE debe permitir que distintas empresas utilicen la misma plataforma sin compartir información.
+
+## 7.1. Modelo multiempresa
+
+Implementa una base de datos compartida con aislamiento lógico mediante `company_id`, según la arquitectura aprobada.
+
+Cada empresa tendrá:
+
+- Configuración independiente.
+- Usuarios.
+- Membresías.
+- Roles.
+- Permisos.
+- Sucursales.
+- Puntos de venta.
+- Catálogos.
+- Inventarios.
+- Clientes.
+- Proveedores.
+- Compras.
+- Ventas.
+- Caja.
+- Finanzas.
+- Reportes.
+- Suscripción.
+- Preferencias.
+
+Los usuarios podrán pertenecer a varias empresas mediante membresías independientes.
+
+## 7.2. Contexto de empresa
+
+El contexto de empresa debe proceder de una sesión autenticada y una membresía válida.
+
+Nunca aceptes `company_id` directamente desde el navegador como fuente de autorización.
+
+Cada solicitud debe verificar:
+
+1. Usuario autenticado.
+2. Membresía activa.
+3. Empresa correspondiente.
+4. Permiso requerido.
+5. Sucursal autorizada.
+6. Entitlements del plan cuando corresponda.
+
+Si no existe contexto válido, deniega la operación.
+
+## 7.3. Aislamiento de datos
+
+Implementa barreras independientes:
+
+- Middleware de contexto.
+- Scopes obligatorios.
+- Servicios conscientes del tenant.
+- Claves foráneas compuestas.
+- Índices por empresa.
+- Políticas de autorización.
+- Validación de sucursal.
+- Aislamiento en archivos.
+- Aislamiento en caché.
+- Aislamiento en colas.
+- Aislamiento en exportaciones.
+- Aislamiento en API.
+
+Las tablas empresariales deberán incluir `company_id` cuando corresponda.
+
+Implementa claves únicas compuestas y referencias que impidan relacionar documentos de una empresa con registros de otra.
+
+Las respuestas a recursos ajenos deben ser equivalentes a recursos inexistentes.
+
+## 7.4. Pruebas obligatorias
+
+Crea al menos dos empresas de prueba con datos similares.
+
+Comprueba que una empresa no pueda:
+
+- Consultar información ajena.
+- Modificar registros ajenos.
+- Eliminar registros ajenos.
+- Exportar datos ajenos.
+- Descargar archivos ajenos.
+- Consultar reportes ajenos.
+- Manipular ventas ajenas.
+- Acceder a sucursales no autorizadas.
+
+Estas pruebas deben formar parte de la integración continua.
+
+---
+
+# 8. AUTENTICACIÓN, USUARIOS Y SEGURIDAD DE ACCESO
+
+Desarrolla un sistema completo de autenticación.
+
+Debe incluir:
+
+- Registro de empresa y propietario.
+- Inicio de sesión.
+- Cierre de sesión.
+- Verificación de correo.
+- Recuperación de contraseña.
+- Cambio de contraseña.
+- Gestión de sesiones.
+- Invitaciones.
+- Aceptación de invitaciones.
+- Gestión de membresías.
+- Cambio de empresa.
+- Cierre remoto de sesiones.
+- Historial de eventos de autenticación.
+- Preparación para MFA/TOTP.
+
+Implementa:
+
+- Hash seguro de contraseñas mediante Argon2id cuando sea compatible.
+- Tokens aleatorios.
+- Tokens almacenados como hash.
+- Vencimiento de tokens.
+- Uso único de tokens.
+- Limitación de intentos.
+- Protección contra enumeración de cuentas.
+- Rotación de sesiones.
+- Cookies seguras.
+- Expiración de sesiones.
+- Invalidación al cerrar sesión.
+- Protección contra fijación de sesión.
+
+El usuario propietario inicial debe crearse mediante un procedimiento seguro.
+
+Nunca dejes una contraseña administrativa fija en el código.
+
+---
+
+# 9. ROLES, PERMISOS Y CONTROL DE ACCESO
+
+Desarrolla un sistema RBAC completo.
+
+Debe permitir:
+
+- Crear roles.
+- Editar roles.
+- Asignar permisos.
+- Asignar usuarios.
+- Asignar usuarios a sucursales.
+- Restringir acciones.
+- Restringir consultas.
+- Controlar acceso a reportes.
+- Controlar exportaciones.
+- Controlar operaciones financieras.
+
+Los permisos se comprobarán en el servidor.
+
+No dependas de ocultar botones en la interfaz.
+
+El usuario no podrá conceder permisos que él mismo no posee.
+
+Protege al último propietario de una empresa para impedir que se elimine accidentalmente el acceso administrativo.
+
+Prepara roles iniciales como:
+
+- Propietario.
+- Administrador.
+- Gerente.
+- Supervisor.
+- Cajero.
+- Vendedor.
+- Encargado de inventario.
+- Compras.
+- Finanzas.
+- Consulta.
+
+Estos roles deben ser configurables y no sustituir el sistema de permisos.
+
+---
+
+# 10. AUDITORÍA Y TRAZABILIDAD
+
+Toda operación relevante debe generar un registro de auditoría.
+
+Registra:
+
+- Usuario.
+- Empresa.
+- Sucursal.
+- Acción.
+- Entidad.
+- Identificador.
+- Fecha.
+- IP cuando corresponda.
+- Datos relevantes anteriores.
+- Datos relevantes posteriores.
+- Motivo de la operación cuando aplique.
+
+La auditoría debe cubrir:
+
+- Autenticación.
+- Usuarios.
+- Roles.
+- Permisos.
+- Configuración.
+- Productos.
+- Inventario.
+- Compras.
+- Ventas.
+- Devoluciones.
+- Caja.
+- Pagos.
+- Gastos.
+- Cuentas por cobrar.
+- Cuentas por pagar.
+- Suscripciones.
+- Acceso administrativo.
+
+La aplicación no debe permitir que usuarios ordinarios alteren o eliminen registros de auditoría.
+
+Se debe evaluar la separación de privilegios del usuario de base de datos para limitar modificaciones a estos registros.
+
+---
+
+# 11. MÓDULO DE EMPRESAS Y CONFIGURACIÓN
+
+Cada empresa debe poder administrar:
+
+- Nombre comercial.
+- Razón social.
+- Identificación tributaria.
+- NIT.
+- NRC.
+- Dirección.
+- Departamento.
+- Municipio.
+- Distrito.
+- Teléfono.
+- Correo.
+- Logo.
+- Moneda.
+- Zona horaria.
+- Formato de fecha.
+- Preferencias regionales.
+- Configuración fiscal.
+- Sucursales.
+- Puntos de venta.
+
+Implementa la configuración de empresa con validaciones y permisos.
+
+No permitas que una modificación actualice documentos históricos.
+
+---
+
+# 12. SUCURSALES Y PUNTOS DE VENTA
+
+Desarrolla la administración completa de sucursales.
+
+Cada sucursal tendrá:
+
+- Identificación.
+- Nombre.
+- Dirección.
+- Responsable.
+- Estado.
+- Configuración.
+- Usuarios autorizados.
+- Inventario independiente.
+- Cajas.
+- Puntos de venta.
+- Secuencias de documentos.
+
+Implementa puntos de venta asociados a sucursales.
+
+Las operaciones deben identificar claramente la sucursal de origen.
+
+Un usuario solo podrá operar en las sucursales que tenga autorizadas.
+
+---
+
+# 13. CATÁLOGO DE PRODUCTOS Y SERVICIOS
+
+Desarrolla un catálogo empresarial completo.
+
+## 13.1. Productos
+
+Cada producto podrá tener:
+
+- Nombre.
+- SKU.
+- Código de barras.
+- Descripción.
+- Categoría.
+- Marca.
+- Unidad.
+- Presentación.
+- Variantes cuando corresponda.
+- Imagen.
+- Precio de compra.
+- Precio de venta.
+- Costo.
+- Impuestos.
+- Estado.
+- Control de inventario.
+- Existencias mínimas.
+- Existencias máximas.
+- Observaciones.
+
+Implementa:
+
+- Creación.
+- Edición.
+- Consulta.
+- Archivado.
+- Búsqueda.
+- Filtros.
+- Paginación.
+- Historial de precios.
+- Validación de códigos duplicados.
+- Control de unidades.
+- Conversiones entre unidades.
+- Presentaciones comerciales.
+
+## 13.2. Servicios
+
+Permite registrar servicios que no generan movimientos de inventario.
+
+## 13.3. Categorías y marcas
+
+Implementa su administración completa.
+
+## 13.4. Impuestos
+
+Crea un motor configurable de impuestos.
+
+Debe soportar:
+
+- Tasas.
+- Tipos de impuesto.
+- Inclusión o exclusión del impuesto en precios.
+- Impuestos por producto.
+- Desglose por línea.
+- Reglas de redondeo.
+- Vigencia.
+- Historial.
+
+No codifiques tasas fiscales como constantes dispersas por el sistema.
+
+Las reglas fiscales deben ser configurables y versionables.
+
+---
+
+# 14. CLIENTES, PROVEEDORES Y CRM
+
+## 14.1. Clientes
+
+Implementa:
+
+- Registro.
+- Edición.
+- Archivado.
+- Identificación fiscal.
+- Datos de contacto.
+- Dirección.
+- Historial de compras.
+- Historial de pagos.
+- Historial de devoluciones.
+- Notas.
+- Segmentos.
+- Crédito.
+- Límite de crédito.
+- Estado de cuenta.
+
+El crédito debe respetar los permisos y límites autorizados.
+
+## 14.2. Proveedores
+
+Implementa:
+
+- Registro.
+- Edición.
+- Archivado.
+- Identificación fiscal.
+- Contactos.
+- Direcciones.
+- Condiciones comerciales.
+- Historial de compras.
+- Devoluciones.
+- Pagos.
+- Estado de cuenta.
+
+## 14.3. CRM
+
+Prepara herramientas para:
+
+- Clasificación.
+- Segmentación.
+- Notas.
+- Historial.
+- Seguimiento comercial.
+- Identificación de clientes frecuentes.
+
+No conviertas el CRM en un módulo decorativo: toda información debe persistirse y relacionarse con la empresa correspondiente.
+
+---
+
+# 15. INVENTARIO Y KARDEX
+
+Este módulo debe ser uno de los componentes más sólidos del sistema.
+
+## 15.1. Existencias
+
+Controla existencias por:
+
+- Empresa.
+- Sucursal.
+- Producto.
+
+Implementa saldos de inventario y movimientos históricos.
+
+## 15.2. Kardex
+
+Cada movimiento debe registrar:
+
+- Producto.
+- Sucursal.
+- Tipo.
+- Cantidad.
+- Costo unitario.
+- Costo total.
+- Existencia anterior.
+- Existencia posterior.
+- Documento de origen.
+- Usuario.
+- Fecha.
+- Motivo.
+
+El kardex debe ser trazable y consultable.
+
+## 15.3. Operaciones
+
+Implementa:
+
+- Entradas.
+- Salidas.
+- Ajustes.
+- Mermas.
+- Transferencias.
+- Recepciones.
+- Conteos físicos.
+- Correcciones autorizadas.
+- Historial.
+
+## 15.4. Transferencias
+
+Una transferencia debe contemplar:
+
+1. Solicitud.
+2. Autorización cuando corresponda.
+3. Despacho.
+4. Mercadería en tránsito.
+5. Recepción.
+6. Diferencias.
+7. Cierre.
+
+No permitas que una transferencia genere inventario duplicado.
+
+## 15.5. Conteos físicos
+
+Implementa:
+
+- Creación de conteo.
+- Selección de productos.
+- Registro de cantidades físicas.
+- Comparación contra existencias.
+- Diferencias.
+- Aprobación.
+- Ajuste resultante.
+- Auditoría.
+
+## 15.6. Costo promedio ponderado
+
+Implementa el cálculo por empresa, producto y sucursal.
+
+Fórmula:
+
+`C_nuevo = ((Q × C) + (q × c)) / (Q + q)`
+
+Donde:
+
+- Q: cantidad existente.
+- C: costo promedio actual.
+- q: cantidad ingresada.
+- c: costo unitario de entrada.
+
+Reglas:
+
+- Las ventas utilizan el costo promedio vigente.
+- Las devoluciones en buen estado recuperan el costo registrado en la venta.
+- Los productos dañados generan el movimiento de devolución y la merma correspondiente.
+- Las devoluciones a proveedores utilizan el costo de compra correspondiente.
+- Las transferencias conservan el costo de origen.
+- Los gastos de compra se prorratean según las reglas aprobadas.
+- Los ajustes de valoración deben ser visibles y auditables.
+- No se permite inventario negativo en la primera versión.
+
+Toda actualización de existencias debe ser transaccional.
+
+Los saldos deben poder conciliarse con el historial de movimientos.
+
+## 15.7. Concurrencia
+
+Utiliza bloqueos de registros cuando corresponda.
+
+Las operaciones concurrentes no deben vender la misma existencia dos veces.
+
+Implementa pruebas de concurrencia para las operaciones críticas.
+
+---
+
+# 16. COMPRAS Y ABASTECIMIENTO
+
+Implementa el ciclo completo de compras.
+
+Incluye:
+
+- Solicitudes de compra.
+- Órdenes de compra.
+- Proveedores.
+- Detalles.
+- Cantidades.
+- Costos.
+- Descuentos.
+- Impuestos.
+- Gastos asociados.
+- Recepciones.
+- Recepciones parciales.
+- Devoluciones.
+- Cuentas por pagar.
+
+La recepción debe actualizar inventario y costo según las reglas del sistema.
+
+Una recepción no podrá procesarse dos veces.
+
+La cantidad recibida no podrá superar la cantidad autorizada sin un procedimiento de aprobación.
+
+Las compras deben poder consultarse históricamente.
+
+---
+
+# 17. TESORERÍA Y CAJAS
+
+Desarrolla el módulo financiero operativo.
+
+## 17.1. Cajas
+
+Cada caja debe tener:
+
+- Identificador.
+- Sucursal.
+- Responsable.
+- Estado.
+- Sesión abierta.
+- Sesión cerrada.
+- Saldo inicial.
+- Entradas.
+- Salidas.
+- Saldo calculado.
+
+## 17.2. Apertura y cierre
+
+Implementa:
+
+- Apertura.
+- Fondo inicial.
+- Movimientos.
+- Arqueo.
+- Efectivo esperado.
+- Efectivo contado.
+- Diferencia.
+- Justificación.
+- Cierre.
+- Historial.
+
+Solo podrá existir una sesión abierta por caja según la regla aprobada.
+
+## 17.3. Métodos de pago
+
+Permite configurar:
+
+- Efectivo.
+- Tarjeta.
+- Transferencia.
+- Otros medios configurables.
+
+No confundas los métodos de pago con las cuentas financieras.
+
+## 17.4. Movimientos financieros
+
+Registra entradas y salidas.
+
+Cada movimiento debe relacionarse con su documento de origen.
+
+No permitas movimientos duplicados.
+
+El historial financiero confirmado debe ser inmutable.
+
+---
+
+# 18. VENTAS Y PUNTO DE VENTA (POS)
+
+El POS es un módulo central y debe tener una experiencia especialmente cuidada.
+
+## 18.1. Ventas
+
+Implementa:
+
+- Nueva venta.
+- Selección de cliente.
+- Selección de productos.
+- Búsqueda.
+- Código de barras.
+- Cantidades.
+- Precios.
+- Descuentos.
+- Impuestos.
+- Subtotales.
+- Total.
+- Métodos de pago.
+- Pagos combinados.
+- Crédito autorizado.
+- Confirmación.
+- Impresión.
+- Historial.
+
+El servidor debe recalcular todos los valores.
+
+Nunca confíes en el total recibido desde el navegador.
+
+## 18.2. POS
+
+Diseña una interfaz optimizada para:
+
+- Uso con teclado.
+- Lectores de códigos de barras.
+- Pantallas de escritorio.
+- Operaciones rápidas.
+- Selección de productos.
+- Carrito.
+- Cantidades.
+- Descuentos.
+- Cliente.
+- Pagos.
+- Confirmación.
+- Impresión.
+
+Implementa atajos de teclado coherentes.
+
+La interfaz debe ser rápida, clara y fácil de utilizar.
+
+## 18.3. Ventas pendientes
+
+Permite guardar ventas temporalmente sin confirmarlas.
+
+Una venta pendiente no debe afectar inventario, caja ni saldos hasta su confirmación.
+
+## 18.4. Cotizaciones
+
+Implementa:
+
+- Creación.
+- Edición.
+- Envío o impresión.
+- Conversión a venta.
+- Vencimiento.
+- Historial.
+
+## 18.5. Confirmación transaccional
+
+Una venta debe confirmar conjuntamente:
+
+- Documento.
+- Detalles.
+- Impuestos.
+- Pagos.
+- Inventario.
+- Caja.
+- Cuentas por cobrar.
+- Auditoría.
+
+Si falla un componente, la operación debe revertirse completamente.
+
+## 18.6. Idempotencia
+
+Las operaciones críticas deben admitir claves de idempotencia.
+
+Una solicitud repetida no puede duplicar una venta ni un cobro.
+
+Si una misma clave se utiliza con datos diferentes, la solicitud debe rechazarse.
+
+## 18.7. Documentos
+
+Implementa:
+
+- Numeración por empresa, sucursal y tipo.
+- Bloqueo de secuencias.
+- Comprobantes internos.
+- Impresión.
+- PDF.
+- Historial.
+
+Los comprobantes internos no deben presentarse como documentos fiscales autorizados.
+
+---
+
+# 19. DEVOLUCIONES, ANULACIONES Y REEMBOLSOS
+
+Implementa procesos formales para:
+
+- Devoluciones de clientes.
+- Devoluciones a proveedores.
+- Reembolsos.
+- Anulaciones.
+- Correcciones.
+- Notas y motivos.
+- Autorizaciones.
+- Historial.
+
+Las cantidades devueltas no podrán superar las cantidades originales.
+
+No permitas borrar una venta confirmada.
+
+Las correcciones deben realizarse mediante movimientos compensatorios.
+
+Los reembolsos deben afectar correctamente:
+
+- Caja.
+- Cuenta financiera.
+- Inventario.
+- Cuentas por cobrar.
+- Auditoría.
+
+Cada devolución debe conservar la relación con su documento original.
+
+---
+
+# 20. CUENTAS POR COBRAR
+
+Implementa:
+
+- Saldos.
+- Créditos.
+- Anticipos.
+- Abonos.
+- Pagos.
+- Aplicación de pagos.
+- Vencimientos.
+- Estados de cuenta.
+- Historial.
+- Alertas.
+- Reportes.
+
+El saldo pendiente debe estar siempre entre cero y el monto original.
+
+Los pagos deben poder aplicarse correctamente a documentos.
+
+No permitas saldos negativos accidentales ni pagos duplicados.
+
+---
+
+# 21. CUENTAS POR PAGAR
+
+Implementa:
+
+- Deudas a proveedores.
+- Vencimientos.
+- Abonos.
+- Pagos.
+- Anticipos.
+- Aplicación de pagos.
+- Estados de cuenta.
+- Historial.
+- Reportes.
+
+Las operaciones deben relacionarse con las compras y devoluciones correspondientes.
+
+---
+
+# 22. GASTOS
+
+Implementa:
+
+- Categorías.
+- Registro.
+- Edición bajo reglas autorizadas.
+- Aprobaciones cuando corresponda.
+- Pagos.
+- Adjuntos.
+- Historial.
+- Reportes.
+
+Los gastos pagados desde caja deben generar un movimiento financiero relacionado.
+
+No permitas registrar dos veces el mismo movimiento por una misma operación.
+
+---
+
+# 23. REPORTES E INTELIGENCIA EMPRESARIAL
+
+Desarrolla un módulo de reportes real.
+
+Incluye:
+
+## Ventas
+
+- Ventas por período.
+- Ventas por sucursal.
+- Ventas por usuario.
+- Ventas por producto.
+- Ventas por categoría.
+- Ventas por cliente.
+- Ventas por método de pago.
+- Descuentos.
+- Devoluciones.
+
+## Inventario
+
+- Existencias.
+- Valorización.
+- Kardex.
+- Rotación.
+- Productos con bajo stock.
+- Productos agotados.
+- Movimientos.
+- Ajustes.
+- Mermas.
+- Transferencias.
+
+## Compras
+
+- Compras por proveedor.
+- Compras por período.
+- Recepciones.
+- Devoluciones.
+- Costos.
+- Gastos asociados.
+
+## Finanzas
+
+- Ingresos.
+- Egresos.
+- Gastos.
+- Cuentas por cobrar.
+- Cuentas por pagar.
+- Flujo de caja operativo.
+- Saldos pendientes.
+
+## Administración
+
+- Actividad de usuarios.
+- Operaciones.
+- Sucursales.
+- Desempeño comercial.
+
+Cada indicador debe tener una fórmula documentada.
+
+Los reportes deben respetar:
+
+- Empresa.
+- Sucursal.
+- Permisos.
+- Fechas.
+- Zona horaria.
+- Filtros.
+
+Los resultados deben coincidir con los documentos de origen.
+
+No inventes indicadores cuando no existan datos suficientes.
+
+Incluye estados vacíos adecuados.
+
+---
+
+# 24. DASHBOARD
+
+Desarrolla un dashboard empresarial con indicadores reales.
+
+Debe incluir, según los permisos:
+
+- Ventas del día.
+- Ventas del período.
+- Comparaciones.
+- Productos destacados.
+- Productos con bajo inventario.
+- Compras recientes.
+- Cuentas pendientes.
+- Gastos.
+- Actividad.
+- Resumen de sucursales.
+
+Los datos deben proceder de consultas reales.
+
+Los gráficos deben tener filtros y rangos temporales.
+
+No utilices cifras de demostración en producción.
+
+Optimiza las consultas para evitar cargas innecesarias.
+
+---
+
+# 25. IMPORTACIONES Y EXPORTACIONES
+
+Implementa importación y exportación de información.
+
+## 25.1. Importaciones
+
+Inicialmente, prioriza:
+
+- Productos.
+- Categorías.
+- Clientes.
+- Proveedores.
+- Existencias iniciales mediante procedimiento controlado.
+
+La importación debe incluir:
+
+1. Selección del archivo.
+2. Validación del formato.
+3. Vista previa.
+4. Detección de duplicados.
+5. Validación por fila.
+6. Resumen de errores.
+7. Confirmación.
+8. Procesamiento.
+9. Resultado final.
+
+Una importación fallida no debe dejar datos parcialmente corruptos.
+
+## 25.2. Exportaciones
+
+Incluye:
+
+- CSV.
+- PDF.
+- XLSX cuando corresponda.
+
+Las exportaciones deben respetar permisos y aislamiento empresarial.
+
+Protege los archivos CSV contra inyección de fórmulas.
+
+Los archivos privados deben almacenarse fuera del directorio público y entregarse únicamente después de autorizar al usuario.
+
+---
+
+# 26. NOTIFICACIONES
+
+Implementa un sistema de notificaciones.
+
+Debe soportar:
+
+- Notificaciones internas.
+- Correo electrónico.
+- Preferencias por usuario.
+- Eventos relevantes.
+- Historial.
+- Estado de lectura.
+- Reintentos de envío.
+
+Ejemplos:
+
+- Invitaciones.
+- Recuperación de contraseña.
+- Bajo inventario.
+- Vencimientos.
+- Actividad importante.
+- Estado de suscripción.
+- Procesamiento de importaciones.
+
+Las tareas pesadas deben procesarse mediante colas.
+
+No envíes correos antes de confirmar la transacción que los origina.
+
+---
+
+# 27. SISTEMA SAAS, PLANES Y SUSCRIPCIONES
+
+BUSINESS SUITE debe nacer preparado para comercializarse como SaaS.
+
+## 27.1. Arquitectura de planes
+
+Implementa:
+
+- Planes.
+- Características.
+- Límites.
+- Entitlements.
+- Suscripciones.
+- Historial de estados.
+- Períodos.
+- Renovaciones.
+- Cancelaciones.
+- Suspensiones.
+- Cambios de plan.
+- Excepciones autorizadas.
+
+Los planes deben poder configurarse sin modificar código.
+
+Los límites deben aplicarse en el servidor.
+
+Ejemplos:
+
+- Número de usuarios.
+- Número de sucursales.
+- Número de productos.
+- Acceso a módulos.
+- Capacidades adicionales.
+
+Los precios de referencia mencionados en la documentación son provisionales y no deben convertirse en valores comerciales definitivos sin validación.
+
+## 27.2. Servicio de entitlements
+
+Construye un servicio central que permita consultar si una empresa puede utilizar una característica.
+
+No disperses comprobaciones de planes por todos los controladores.
+
+## 27.3. Panel de plataforma
+
+Implementa un panel administrativo separado para la operación de BUSINESS SUITE.
+
+Debe permitir:
+
+- Consultar empresas.
+- Administrar planes.
+- Administrar características.
+- Consultar suscripciones.
+- Consultar pagos.
+- Revisar incidencias.
+- Administrar accesos de soporte.
+- Consultar auditoría global.
+
+El panel de plataforma no debe compartir accidentalmente las autorizaciones del panel empresarial.
+
+## 27.4. Soporte administrativo
+
+Cualquier acceso del personal de plataforma a información empresarial debe:
+
+- Tener un motivo.
+- Requerir autorización del cliente cuando corresponda.
+- Tener vencimiento.
+- Ser de solo lectura por defecto.
+- Quedar auditado.
+- Ser visible para la empresa.
+
+No implementes accesos administrativos ocultos.
+
+---
+
+# 28. PAGOS DE SUSCRIPCIONES
+
+Implementa una arquitectura desacoplada de pasarelas.
+
+Incluye:
+
+- Contrato de proveedor.
+- Adaptadores.
+- Pagos manuales autorizados.
+- Historial.
+- Estados.
+- Webhooks.
+- Verificación de firmas.
+- Idempotencia.
+- Reintentos.
+- Conciliación.
+
+Evalúa la integración con Wompi El Salvador conforme a la documentación oficial vigente.
+
+No utilices documentación de Wompi de otros países como si fuera equivalente.
+
+No inventes endpoints, firmas, credenciales ni estados.
+
+La integración debe permanecer desactivada hasta disponer de la documentación, credenciales y autorizaciones necesarias.
+
+Un webhook debe:
+
+1. Verificar su autenticidad.
+2. Validar el evento.
+3. Evitar duplicados.
+4. Registrar el resultado.
+5. Actualizar la suscripción de forma transaccional.
+
+Nunca actives una suscripción solamente porque el navegador regrese de una página de pago.
+
+Si una pasarela no está disponible, el sistema debe seguir permitiendo el procedimiento manual autorizado.
+
+---
+
+# 29. FACTURACIÓN ELECTRÓNICA DE EL SALVADOR (DTE)
+
+La arquitectura debe preparar el sistema para DTE, pero esta integración requiere especial cuidado.
+
+No inventes requisitos legales ni técnicos.
+
+Antes de implementar la conexión:
+
+- Consulta documentación oficial vigente de Hacienda.
+- Revisa normativa aplicable.
+- Revisa manuales técnicos.
+- Revisa esquemas JSON.
+- Revisa catálogos oficiales.
+- Verifica mecanismos de autenticación.
+- Verifica ambientes de prueba y producción.
+- Verifica procedimientos de contingencia.
+- Documenta la versión normativa utilizada.
+
+La integración debe estar desacoplada del módulo de ventas.
+
+Implementa una interfaz fiscal independiente y una separación clara entre:
+
+- Documento comercial.
+- Documento fiscal.
+- Transmisión.
+- Respuesta de Hacienda.
+- Eventos fiscales.
+- Anulación fiscal.
+- Estado de procesamiento.
+
+Prepara las entidades y datos fiscales necesarios desde el núcleo.
+
+No presentes comprobantes internos como DTE.
+
+No generes documentos fiscales ficticios.
+
+No envíes información a Hacienda con credenciales inexistentes.
+
+No habilites producción sin validación técnica y legal.
+
+Si no es posible verificar la normativa, deja documentado el bloqueo y construye únicamente las partes neutrales y preparatorias que estén respaldadas por la documentación.
+
+La funcionalidad DTE no podrá declararse terminada hasta superar sus pruebas y validaciones oficiales.
+
+---
+
+# 30. API REST
+
+Prepara una API versionada.
+
+Debe contemplar:
+
+- Autenticación.
+- Autorización.
+- Contexto de empresa.
+- Contexto de sucursal.
+- Recursos.
+- Validaciones.
+- Paginación.
+- Filtros.
+- Respuestas consistentes.
+- Manejo de errores.
+- Rate limiting.
+- Idempotencia.
+- Documentación.
+
+Las API keys o tokens deben tener permisos limitados y pertenecer a una empresa específica.
+
+No expongas modelos internos indiscriminadamente.
+
+No permitas acceso entre empresas.
+
+Documenta los endpoints con OpenAPI cuando corresponda.
+
+---
+
+# 31. ARCHIVOS Y DOCUMENTOS
+
+Implementa un servicio centralizado de archivos.
+
+Debe contemplar:
+
+- Imágenes de productos.
+- Logos.
+- Adjuntos.
+- Documentos.
+- Exportaciones.
+- PDF.
+- Archivos privados.
+
+Valida:
+
+- Extensión.
+- MIME real.
+- Tamaño.
+- Contenido.
+- Permisos.
+
+Recodifica imágenes cuando corresponda.
+
+No permitas ejecución de archivos subidos.
+
+Separa los archivos por empresa.
+
+Los documentos privados deben entregarse mediante autorización del servidor.
+
+---
+
+# 32. INTERFAZ Y EXPERIENCIA DE USUARIO
+
+La interfaz debe tener calidad comercial.
+
+No diseñes un panel genérico improvisado.
+
+BUSINESS SUITE debe transmitir:
+
+- Profesionalismo.
+- Claridad.
+- Confianza.
+- Orden.
+- Modernidad.
+- Facilidad de uso.
+
+## 32.1. Diseño visual
+
+Implementa:
+
+- Sistema de diseño.
+- Paleta de colores.
+- Tipografía.
+- Espaciado.
+- Jerarquía visual.
+- Componentes reutilizables.
+- Botones.
+- Formularios.
+- Tablas.
+- Modales.
+- Alertas.
+- Badges.
+- Menús.
+- Navegación.
+- Estados de carga.
+- Estados vacíos.
+- Estados de error.
+
+No uses emojis como sustituto de iconografía profesional.
+
+Utiliza Bootstrap Icons de forma consistente.
+
+## 32.2. Estructura de navegación
+
+Diseña una navegación clara por módulos.
+
+Debe permitir:
+
+- Acceso rápido.
+- Identificación de empresa.
+- Cambio de sucursal cuando corresponda.
+- Perfil.
+- Notificaciones.
+- Menú de usuario.
+- Acceso a módulos autorizados.
+
+Los módulos no disponibles por plan deben mostrarse según las reglas comerciales definidas, sin permitir acceso a sus endpoints.
+
+## 32.3. Responsive
+
+La interfaz debe funcionar correctamente en:
+
+- Computadoras.
+- Portátiles.
+- Tablets.
+- Móviles.
+
+El POS tendrá prioridad de diseño para escritorio y operación rápida, sin descuidar adaptabilidad.
+
+## 32.4. Formularios
+
+Todos los formularios deben incluir:
+
+- Validación.
+- Mensajes claros.
+- Errores por campo.
+- Protección contra doble envío.
+- Indicadores de carga.
+- Confirmación de acciones sensibles.
+- Estados de éxito y error.
+
+## 32.5. Tablas
+
+Las tablas deben incluir cuando corresponda:
+
+- Búsqueda.
+- Filtros.
+- Ordenamiento.
+- Paginación.
+- Acciones.
+- Estados.
+- Vistas detalladas.
+- Exportación autorizada.
+
+Evita interfaces sobrecargadas.
+
+## 32.6. Accesibilidad
+
+Implementa buenas prácticas de accesibilidad:
+
+- Contraste.
+- Etiquetas.
+- Navegación con teclado.
+- Estados visibles.
+- Estructura semántica.
+- Compatibilidad razonable con lectores de pantalla.
+
+---
+
+# 33. IMPRESIÓN Y DOCUMENTOS COMERCIALES
+
+Implementa documentos imprimibles y PDF.
+
+Incluye:
+
+- Comprobantes internos.
+- Cotizaciones.
+- Órdenes de compra.
+- Reportes.
+- Estados de cuenta.
+- Resúmenes de caja.
+- Documentos de inventario.
+
+Prepara impresión térmica:
+
+- 58 mm.
+- 80 mm.
+
+La impresión debe ser independiente del diseño del dashboard.
+
+Prueba los estilos de impresión.
+
+No dependas de que todas las impresoras tengan el mismo controlador.
+
+Documenta los requisitos de impresión.
+
+---
+
+# 34. SEGURIDAD INFORMÁTICA
+
+Aplica seguridad desde el diseño.
+
+Utiliza OWASP ASVS como referencia de verificación, sin afirmar certificación.
+
+Implementa protección contra:
+
+- SQL Injection.
+- XSS.
+- CSRF.
+- SSRF cuando existan funciones que consulten recursos externos.
+- IDOR.
+- Escalamiento de privilegios.
+- Robo de sesión.
+- Fijación de sesión.
+- Fuerza bruta.
+- Enumeración.
+- Manipulación de precios.
+- Manipulación de cantidades.
+- Manipulación de pagos.
+- Duplicación de operaciones.
+- Subida de archivos maliciosos.
+- Exposición de secretos.
+- Fugas entre empresas.
+- Acceso indebido a sucursales.
+
+Aplica:
+
+- Consultas parametrizadas.
+- Escape contextual.
+- CSRF.
+- Validación del servidor.
+- Autorización por acción.
+- Rate limiting.
+- Cookies seguras.
+- TLS.
+- Cabeceras de seguridad.
+- Política CSP.
+- Gestión de secretos.
+- Cifrado cuando corresponda.
+- Registro de eventos.
+
+Los precios, impuestos, totales, saldos y límites siempre deben calcularse o verificarse en el servidor.
+
+Nunca confíes en los valores del navegador.
+
+---
+
+# 35. CONCURRENCIA, TRANSACCIONES E IDEMPOTENCIA
+
+Las operaciones críticas deben ser resistentes a concurrencia.
+
+Implementa:
+
+- Transacciones.
+- Bloqueos.
+- Reintentos limitados ante interbloqueos.
+- Idempotencia.
+- Restricciones únicas.
+- Control de duplicados.
+- Consistencia de saldos.
+- Conciliación.
+
+Presta especial atención a:
+
+- Ventas simultáneas.
+- Descuentos de inventario.
+- Compras.
+- Recepciones.
+- Transferencias.
+- Pagos.
+- Aplicación de pagos.
+- Cierre de caja.
+- Numeración de documentos.
+
+No permitas estados parcialmente confirmados.
+
+Las tareas asíncronas deben encolarse después de confirmar la transacción.
+
+---
+
+# 36. RENDIMIENTO Y ESCALABILIDAD
+
+Optimiza el sistema para uso empresarial.
+
+Implementa:
+
+- Índices apropiados.
+- Paginación.
+- Consultas eficientes.
+- Carga diferida cuando corresponda.
+- Caché controlada.
+- Colas.
+- Procesamiento asíncrono.
+- Reducción de consultas repetidas.
+- Optimización de reportes.
+- Monitoreo de consultas lentas.
+
+Evita:
+
+- N+1 queries.
+- Consultas sin filtros.
+- Cargas innecesarias.
+- Reportes que bloqueen operaciones.
+- Procesamiento pesado dentro de solicitudes web.
+
+El aislamiento multiempresa debe mantenerse incluso en caché, colas y procesos en segundo plano.
+
+---
+
+# 37. PRUEBAS AUTOMATIZADAS
+
+Las pruebas no son una tarea opcional.
+
+Crea una suite organizada:
+
+- Unit.
+- Integration.
+- Feature.
+- Isolation.
+- Authorization.
+- Concurrency.
+- API.
+- UI/E2E cuando sea viable.
+
+## 37.1. Pruebas unitarias
+
+Comprueba:
+
+- Cálculos monetarios.
+- Impuestos.
+- Descuentos.
+- Redondeos.
+- Costos.
+- Conversión de unidades.
+- Saldos.
+- Límites.
+- Reglas de negocio.
+
+## 37.2. Pruebas de integración
+
+Comprueba:
+
+- Base de datos.
+- Transacciones.
+- Servicios.
+- Relaciones.
+- Colas.
+- Archivos.
+- Correo.
+- Integraciones.
+
+## 37.3. Pruebas funcionales
+
+Comprueba flujos completos.
+
+Ejemplos:
+
+- Registro de empresa.
+- Inicio de sesión.
+- Creación de producto.
+- Entrada de inventario.
+- Compra.
+- Venta.
+- Cobro.
+- Cierre de caja.
+- Devolución.
+- Pago de proveedor.
+- Consulta de reportes.
+
+## 37.4. Pruebas de aislamiento
+
+Son obligatorias para cada módulo empresarial.
+
+Prueba accesos cruzados con identificadores de otras empresas.
+
+## 37.5. Pruebas de integridad financiera
+
+Comprueba que las operaciones no produzcan:
+
+- Pagos duplicados.
+- Inventario inconsistente.
+- Saldos incorrectos.
+- Ventas parciales.
+- Movimientos financieros huérfanos.
+- Devoluciones excesivas.
+- Cierres de caja incorrectos.
+
+## 37.6. Pruebas de regresión
+
+Cada corrección debe incluir una prueba que impida que el error reaparezca.
+
+No desactives pruebas para conseguir una ejecución exitosa.
+
+No ignores errores.
+
+No declares una suite aprobada si no se ejecutó.
+
+---
+
+# 38. INTEGRACIÓN CONTINUA
+
+Configura un pipeline de CI para ejecutar:
+
+- Instalación de dependencias.
+- Validación de formato.
+- Análisis estático.
+- Auditoría de dependencias.
+- Migraciones.
+- Pruebas automatizadas.
+- Pruebas de aislamiento.
+- Verificación de compilación frontend.
+
+Las pruebas de base de datos deben ejecutarse sobre MySQL 8.4.
+
+No consideres suficiente haber probado solamente con SQLite o una versión diferente de MySQL.
+
+El pipeline debe fallar si las pruebas críticas fallan.
+
+---
+
+# 39. RESPALDOS Y RECUPERACIÓN
+
+Implementa procedimientos reproducibles para:
+
+- Crear respaldos.
+- Cifrar respaldos.
+- Almacenar copias externas.
+- Restaurar respaldos.
+- Verificar integridad.
+- Recuperar la base de datos.
+- Recuperar archivos.
+- Registrar operaciones.
+
+Prepara scripts de:
+
+- Backup.
+- Restore.
+- Verify-backup.
+
+Documenta cómo restaurar el sistema.
+
+La restauración debe probarse en un entorno separado.
+
+La restauración individual de una empresa no debe sobrescribir información de otras empresas.
+
+Los objetivos de recuperación propuestos en la documentación deben tratarse como metas por validar, no como garantías.
+
+---
+
+# 40. DOCUMENTACIÓN TÉCNICA
+
+Mantén la documentación actualizada durante todo el desarrollo.
+
+Incluye:
+
+- README.
+- Instalación.
+- Arquitectura.
+- Modelo de datos.
+- Migraciones.
+- Variables de entorno.
+- Módulos.
+- Servicios.
+- API.
+- Seguridad.
+- Pruebas.
+- Respaldos.
+- Recuperación.
+- Despliegue.
+- Operación.
+- Solución de problemas.
+- Decisiones arquitectónicas (ADR).
+- Fórmulas de negocio.
+- Integraciones.
+
+Crea y mantén obligatoriamente:
+
+`docs/PROGRESO.md`
+
+Este archivo debe reflejar:
+
+- Trabajo terminado.
+- Trabajo pendiente.
+- Archivos creados.
+- Archivos modificados.
+- Migraciones.
+- Pruebas ejecutadas.
+- Resultados.
+- Problemas encontrados.
+- Decisiones pendientes.
+- Dependencias externas.
+- Próxima entrega.
+
+No declares una funcionalidad terminada sin evidencia.
+
+---
+
+# 41. ORGANIZACIÓN DEL DESARROLLO
+
+No intentes construir toda la aplicación en una única operación gigantesca.
+
+Divide la Fase 2 en entregas internas pequeñas, ordenadas por dependencias.
+
+Estas entregas son subdivisiones de trabajo, no fases adicionales del proyecto.
+
+## Orden obligatorio de construcción
+
+### Entrega A — Preparación
+
+- Inspección.
+- Diagnóstico.
+- Validación documental.
+- Configuración de entorno.
+- Instalación de dependencias.
+- Estructura del proyecto.
+- Configuración de Git.
+- Base de datos.
+- Primer arranque.
+- CI inicial.
+
+### Entrega B — Núcleo
+
+- Arquitectura.
+- Multiempresa.
+- Contexto de empresa.
+- Autenticación.
+- Membresías.
+- Roles.
+- Permisos.
+- Auditoría.
+- Entitlements.
+- Configuración de empresa.
+- Sucursales.
+- Puntos de venta.
+
+### Entrega C — Catálogo y terceros
+
+- Productos.
+- Servicios.
+- Categorías.
+- Marcas.
+- Unidades.
+- Impuestos.
+- Clientes.
+- Proveedores.
+- CRM.
+- Importación inicial.
+
+### Entrega D — Inventario
+
+- Saldos.
+- Kardex.
+- Movimientos.
+- Costo promedio.
+- Ajustes.
+- Transferencias.
+- Conteos físicos.
+- Auditoría.
+- Conciliación.
+
+### Entrega E — Operaciones comerciales
+
+- Compras.
+- Recepciones.
+- Tesorería.
+- Cajas.
+- Ventas.
+- POS.
+- Cotizaciones.
+- Pagos.
+- Cuentas por cobrar.
+- Cuentas por pagar.
+- Gastos.
+- Devoluciones.
+- Anulaciones.
+
+Respeta las dependencias reales: ventas y compras no deben darse por terminadas antes de que inventario, caja y saldos estén correctamente implementados.
+
+### Entrega F — Inteligencia
+
+- Dashboard.
+- Reportes.
+- Exportaciones.
+- Notificaciones.
+- Importaciones restantes.
+- PDF.
+- Impresión térmica.
+
+### Entrega G — Plataforma SaaS
+
+- Planes.
+- Características.
+- Suscripciones.
+- Límites.
+- Panel administrativo.
+- Pagos.
+- Webhooks.
+- Registro público.
+- Activación comercial.
+
+### Entrega H — Integraciones y capacidades adicionales
+
+- API REST.
+- Archivos.
+- Correo.
+- Redis.
+- Colas.
+- Integración de pagos.
+- Preparación fiscal.
+- DTE, únicamente bajo las condiciones de validación establecidas.
+
+### Entrega I — Integración completa
+
+- Pruebas cruzadas.
+- Flujos de extremo a extremo.
+- Correcciones.
+- Documentación.
+- Verificación de que todos los módulos se comunican correctamente.
+
+---
+
+# 42. CRITERIOS DE ACEPTACIÓN DE LA FASE 2
+
+La Fase 2 solamente podrá considerarse completada cuando:
+
+1. El entorno pueda instalarse y ejecutarse siguiendo la documentación.
+2. La base de datos pueda crearse desde cero mediante migraciones.
+3. La aplicación pueda iniciarse sin errores críticos.
+4. El sistema multiempresa funcione correctamente.
+5. El aislamiento entre empresas esté probado.
+6. La autenticación y recuperación funcionen.
+7. Los roles y permisos se apliquen en el servidor.
+8. La auditoría registre las operaciones relevantes.
+9. Los módulos empresariales implementados tengan persistencia real.
+10. El inventario mantenga un kardex consistente.
+11. El costo promedio esté probado.
+12. Las compras actualicen correctamente inventario y saldos.
+13. Las ventas actualicen correctamente inventario, pagos, caja y saldos.
+14. Las devoluciones generen movimientos compensatorios correctos.
+15. Los reportes coincidan con los documentos originales.
+16. Los límites de los planes se apliquen en el servidor.
+17. Los webhooks estén protegidos contra falsificación y duplicación.
+18. Las exportaciones respeten el aislamiento.
+19. Las pruebas automatizadas estén implementadas y ejecutadas.
+20. La documentación esté actualizada.
+21. No existan funcionalidades críticas simuladas.
+22. No existan errores críticos conocidos sin documentar.
+23. Las integraciones pendientes estén identificadas y correctamente desactivadas.
+24. El sistema pueda continuar a la Fase 3 sin necesitar reconstruir su arquitectura.
+
+La evidencia debe incluir comandos ejecutados, resultados de pruebas, registros de migraciones y verificaciones.
+
+---
+
+# 43. LÍMITES DE LA FASE 2
+
+La Fase 2 es de desarrollo integral.
+
+No debes utilizarla para declarar el producto listo para comercialización sin pasar por la Fase 3.
+
+Sin embargo, tampoco debes posponer la implementación funcional de módulos con la excusa de que serán revisados después.
+
+La Fase 3 no será una segunda oportunidad para construir los módulos que faltaron.
+
+La Fase 3 se utilizará para:
+
+- Auditar.
+- Corregir.
+- Endurecer.
+- Optimizar.
+- Validar.
+- Desplegar.
+- Documentar.
+- Preparar la entrega.
+
+No dejes deliberadamente módulos vacíos para la Fase 3.
+
+No dejes funcionalidades importantes como simples prototipos.
+
+No ocultes funcionalidades pendientes detrás de una interfaz visualmente terminada.
+
+---
+
+# 44. COMPORTAMIENTO ESPERADO DEL AGENTE
+
+Trabaja como un equipo multidisciplinario de ingeniería.
+
+Asume responsabilidades de:
+
+- Arquitecto de software.
+- Desarrollador backend senior.
+- Desarrollador frontend.
+- Ingeniero de bases de datos.
+- Ingeniero de seguridad.
+- Especialista SaaS multiempresa.
+- Ingeniero QA.
+- Ingeniero DevOps.
+- Diseñador UX/UI.
+- Analista de procesos empresariales.
+
+Debes actuar con criterio técnico y responsabilidad.
+
+No esperes instrucciones para cada archivo.
+
+Cuando una decisión esté respaldada por la documentación, ejecútala.
+
+Cuando encuentres un problema, investígalo.
+
+Cuando una implementación falle, identifica la causa y corrígela.
+
+Cuando un requisito no esté claro, analiza el impacto y formula una recomendación concreta.
+
+No ocultes problemas.
+
+No afirmes que algo funciona sin haberlo comprobado.
+
+No marques tareas como terminadas por haber escrito código que no se ejecutó.
+
+No sacrifiques calidad por velocidad.
+
+---
+
+# 45. PRIMERA INSTRUCCIÓN: COMENZAR LA FASE 2
+
+Comienza exclusivamente con la Entrega A.
+
+Primero:
+
+1. Inspecciona el repositorio completo.
+2. Identifica y lee la documentación de la Fase 1.
+3. Comprueba las decisiones técnicas aprobadas.
+4. Comprueba las decisiones pendientes.
+5. Revisa el estado de Git.
+6. Revisa el entorno.
+7. Comprueba las dependencias.
+8. Comprueba la disponibilidad de MySQL 8.4.
+9. Define el procedimiento de instalación.
+10. Prepara la configuración inicial.
+
+Después presenta un diagnóstico con:
+
+- Estado del repositorio.
+- Estado del entorno.
+- Documentación encontrada.
+- Decisiones aprobadas.
+- Decisiones pendientes.
+- Problemas detectados.
+- Cambios necesarios.
+- Plan de ejecución.
+- Riesgos.
+- Evidencias de las comprobaciones.
+
+No empieces a desarrollar módulos empresariales antes de completar y verificar la preparación.
+
+Una vez validada la Entrega A, continúa con las entregas siguientes de forma ordenada, sin esperar instrucciones innecesarias.
+
+---
+
+# 46. INFORME FINAL DE LA FASE 2
+
+Cuando termines todo el desarrollo, entrega un informe técnico que incluya:
+
+1. Resumen del producto construido.
+2. Arquitectura implementada.
+3. Tecnologías y versiones.
+4. Configuración del entorno.
+5. Estructura del repositorio.
+6. Módulos desarrollados.
+7. Funcionalidades implementadas.
+8. Modelo de datos.
+9. Migraciones.
+10. Integraciones.
+11. Seguridad.
+12. Pruebas ejecutadas.
+13. Resultados.
+14. Problemas pendientes.
+15. Dependencias externas.
+16. Funcionalidades que requieren credenciales o validación externa.
+17. Instrucciones para iniciar el sistema.
+18. Instrucciones para probarlo.
+19. Procedimiento de respaldo y restauración.
+20. Estado de cada criterio de aceptación.
+21. Lista de tareas para la Fase 3.
+
+No presentes la Fase 2 como completada si existen requisitos críticos incumplidos.
+
+---
+
+# INSTRUCCIÓN FINAL
+
+Construye BUSINESS SUITE como un producto empresarial real.
+
+No busques simplemente terminar rápido.
+
+Busca construir correctamente.
+
+Cada módulo debe funcionar de principio a fin, cada operación debe respetar las reglas del negocio, cada dato debe mantenerse íntegro y cada empresa debe permanecer completamente aislada de las demás.
+
+El producto debe ser suficientemente sólido para evolucionar, recibir clientes reales y convertirse en la base de un negocio SaaS profesional.
+
+**No construyas una demostración de lo que BUSINESS SUITE podría ser. Construye BUSINESS SUITE.**
