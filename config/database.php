@@ -113,6 +113,38 @@ return [
             'timezone' => '+00:00',
         ],
 
+        // Respaldos: usuario de solo lectura (docs/operacion/respaldos.md).
+        'mysql_backup' => [
+            'driver' => 'mysql',
+            'host' => env('DB_BACKUP_HOST', env('DB_HOST', '127.0.0.1')),
+            'port' => env('DB_BACKUP_PORT', env('DB_PORT', '3306')),
+            'database' => env('DB_BACKUP_DATABASE', env('DB_DATABASE')),
+            'username' => env('DB_BACKUP_USERNAME'),
+            'password' => env('DB_BACKUP_PASSWORD'),
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_0900_ai_ci',
+            'prefix' => '',
+            'strict' => true,
+            'engine' => 'InnoDB',
+            'timezone' => '+00:00',
+        ],
+
+        // Destino de restauraciones: una base distinta que termina en _restore.
+        'mysql_restore' => [
+            'driver' => 'mysql',
+            'host' => env('DB_RESTORE_HOST', env('DB_HOST', '127.0.0.1')),
+            'port' => env('DB_RESTORE_PORT', env('DB_PORT', '3306')),
+            'database' => env('DB_RESTORE_DATABASE'),
+            'username' => env('DB_RESTORE_USERNAME'),
+            'password' => env('DB_RESTORE_PASSWORD'),
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_0900_ai_ci',
+            'prefix' => '',
+            'strict' => true,
+            'engine' => 'InnoDB',
+            'timezone' => '+00:00',
+        ],
+
         'mariadb' => [
             'driver' => 'mariadb',
             'url' => env('DB_URL'),

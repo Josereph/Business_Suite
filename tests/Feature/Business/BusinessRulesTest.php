@@ -15,6 +15,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -113,6 +114,7 @@ class BusinessRulesTest extends TestCase
 
     public function test_cr9_an_import_with_invalid_rows_saves_nothing_and_shows_each_error(): void
     {
+        Storage::fake('local'); // no escribir en el almacenamiento real
         [$owner, $company] = $this->createCompany();
         $as = fn () => $this->actingInCompany($owner, $company);
         $bad = "sku,nombre,precio\nA-1,Martillo,5.50\nA-1,Repetido,3\n,Sin sku,2\nA-3,Precio malo,abc\n";

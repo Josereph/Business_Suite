@@ -192,6 +192,23 @@ Pruebas agregadas:
 - `Ui/PageRenderingTest`: todas las pantallas GET, con CSP sin `unsafe-inline` y sin estilos en línea.
 - `Infrastructure/RedisIntegrationTest`.
 
+## Respaldos y recuperación (30-11-2026)
+
+Diseño: [ADR 0006](adr/0006-respaldos-y-recuperacion.md). Manuales: [respaldos](operacion/respaldos.md) y [restauración](operacion/restauracion.md).
+
+Creados: `app/Core/Backup/` (13 clases), `app/Console/Commands/BackupCommand.php`, `config/backup.php`, `scripts/backup/decrypt.php`, `scripts/windows/backup-setup.ps1`, `scripts/windows/scheduler-task.ps1`, `tests/Feature/Backup/BackupTest.php` y los tres documentos. Modificados: `config/database.php`, `routes/console.php`, `.env.example`, `.github/workflows/ci.yml`, `BusinessRulesTest` (dejaba archivos en el almacenamiento real) y documentación. Sin migraciones.
+
+| Comprobación (30-11-2026) | Resultado |
+|---------------------------|-----------|
+| Copia previa del proyecto | Base restaurada en otra instancia, idéntica byte a byte (73 tablas); repositorio clonado |
+| Suite completa | 106 pruebas, 1721 aserciones, 0 fallos. `redis` SIN VERIFICAR en local |
+| Guardas | 7 eliminadas a propósito; las pruebas detectaron las 7 |
+| Simulacro con la base de desarrollo | 73 tablas, 323 filas y 7 archivos idénticos; conciliada; original sin cambios; 5,6 s |
+| Ensayo de servidor perdido | Copia limpia, `.env` mínimo, otro MySQL y `bs_restore`: base, archivos y configuración recuperados; la aplicación arranca y concilia |
+| `bs_backup` | UPDATE, DELETE, DROP y CREATE rechazados (1142) |
+
+Pendiente: segunda ubicación real, activar la programación, recuperación a un momento exacto, restauración de una sola empresa, Linux y CI (SIN VERIFICAR), y medir tiempos con volumen real.
+
 ## Próxima entrega
 
 **Entrega C — Catálogo y terceros**:

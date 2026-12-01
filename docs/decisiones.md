@@ -27,6 +27,8 @@ Otras decisiones técnicas tomadas en la Entrega A (ver [adr/](adr/)):
 - [ADR 0004](adr/0004-privilegios-base-de-datos.md): separación de privilegios de MySQL (migrador, aplicación, pruebas).
 - [ADR 0005](adr/0005-tenencia-y-control-de-acceso.md): tenencia, control de acceso, límites de plan y auditoría (Entrega B).
 
+- [ADR 0006](adr/0006-respaldos-y-recuperacion.md): respaldos y recuperación.
+
 Decisión provisional de la Entrega B: el plan `inicial` (5 usuarios, 2 sucursales, 4 puntos de venta, 30 días de prueba, sin precio) existe solo para que el registro funcione. **No es una decisión comercial.** Se reemplazará con la matriz de planes del documento original (P1).
 
 ## Decisiones y datos pendientes

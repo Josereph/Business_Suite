@@ -68,6 +68,16 @@ También se puede registrar una empresa desde `/registro`, salvo que `BUSINESS_R
 
 La Entrega B cambia los privilegios de MySQL: el migrador necesita `GRANT OPTION` y existe el usuario de pruebas `bs_test_app`. Vuelve a ejecutar `.\scripts\windows\db-setup.ps1` (regenera las credenciales en `.env` y `.env.testing`) y después `composer migrate`. La migración inicial de `users` cambió: si tu base tenía la versión antigua, crea una base nueva. **No uses `migrate:fresh` en desarrollo: borra todos los datos**, y el sistema lo rechaza fuera de `APP_ENV=testing` (H-010).
 
+### Respaldos
+
+```powershell
+.\scripts\windows\backup-setup.ps1     # carpetas privadas, clave, usuario de solo lectura
+php artisan backup run
+php artisan backup drill latest         # prueba de recuperación en una instancia temporal
+```
+
+Manual: [operacion/respaldos.md](operacion/respaldos.md). **Haz un respaldo antes de cada migración.**
+
 ## Separación de entornos
 
 | Entorno | Archivo | Base | Notas |

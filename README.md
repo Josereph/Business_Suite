@@ -24,6 +24,7 @@ Fase 2: entregas A (entorno) y B (núcleo: multiempresa, autenticación, roles y
 - [Decisiones de arquitectura (ADR)](docs/adr/)
 - [Arquitectura y plan de la Fase 0](docs/fase-0/Fase-0-Arquitectura-y-plan.pdf)
 - [Progreso](docs/PROGRESO.md)
+- [Respaldos](docs/operacion/respaldos.md) y [restauración](docs/operacion/restauracion.md)
 
 ## Inicio rápido (Windows)
 

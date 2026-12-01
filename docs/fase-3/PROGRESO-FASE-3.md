@@ -11,7 +11,8 @@ Según el prompt de la Fase 3 §4.4, la Fase 3 no empieza mientras falten entreg
 | Bloque | Estado |
 |--------|--------|
 | 0 — Puerta de entrada | Completado: diagnóstico, 24 criterios evaluados ([MATRIZ-ACEPTACION.md](MATRIZ-ACEPTACION.md)) y hallazgos registrados ([HALLAZGOS.md](HALLAZGOS.md)) |
-| 1 a 16 | No iniciados: la puerta está bloqueada |
+| 12 — Respaldos | Adelantado por petición del dueño del producto: ver PROGRESO.md |
+| Los demás | No iniciados: la puerta está bloqueada |
 
 ## Evidencia del Bloque 0 (29-11-2026)
 
