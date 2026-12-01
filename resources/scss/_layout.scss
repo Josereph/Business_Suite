@@ -72,6 +72,8 @@ $bs-sidebar-width: 15.5rem;
 .bs-sidebar {
     background: $bs-brand-900;
     color: rgba(#fff, 0.85);
+    scrollbar-color: rgba(#fff, 0.25) transparent;
+    scrollbar-width: thin;
 
     @include media-breakpoint-up(lg) {
         position: fixed;
@@ -82,7 +84,14 @@ $bs-sidebar-width: 15.5rem;
         overflow-y: auto;
     }
 
-    &.offcanvas-lg { --bs-offcanvas-width: #{$bs-sidebar-width}; --bs-offcanvas-bg: #{$bs-brand-900}; }
+    // Bootstrap aplica `background-color: transparent !important` a .offcanvas-lg
+    // desde el punto de quiebre lg: sin esta regla (más específica) el menú
+    // quedaba claro y el texto blanco era ilegible en escritorio.
+    &.offcanvas-lg {
+        --bs-offcanvas-width: #{$bs-sidebar-width};
+        --bs-offcanvas-bg: #{$bs-brand-900};
+        background-color: $bs-brand-900 !important;
+    }
 
     &__brand {
         display: flex;
@@ -344,3 +353,73 @@ $bs-sidebar-width: 15.5rem;
 
 // Botón enviando (protección contra doble envío).
 .is-submitting { pointer-events: none; opacity: 0.7; }
+
+// ---------------------------------------------------------------- Documentos, buscador y POS
+.bs-col-num { width: 9rem; }
+
+.bs-search-list {
+    position: absolute;
+    z-index: 1050;
+    left: 0;
+    right: 0;
+    max-height: 22rem;
+    overflow-y: auto;
+    box-shadow: 0 10px 30px rgba($bs-brand-900, 0.15);
+}
+
+.bs-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.bs-pos {
+    display: grid;
+    gap: 1rem;
+
+    @include media-breakpoint-up(lg) { grid-template-columns: minmax(0, 1fr) 22rem; }
+
+    &__total { font-size: 2.75rem; font-weight: 800; color: $bs-brand-900; font-variant-numeric: tabular-nums; line-height: 1.1; }
+
+    &__change { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    &__keys { font-size: 0.8rem; color: $bs-gray-600; }
+
+    &__side { align-self: start; @include media-breakpoint-up(lg) { position: sticky; top: 5rem; } }
+}
+
+.bs-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.35rem;
+    height: 10rem;
+
+    &__col { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; text-align: center; font-size: 0.7rem; color: $bs-gray-600; }
+
+    &__bar { background: $bs-brand-500; border-radius: 0.25rem 0.25rem 0 0; min-height: 2px; }
+}
+
+@for $i from 0 through 20 {
+    .bs-h-#{$i * 5} { height: percentage(calc($i * 5 / 100)); }
+}
+
+.bs-ticket {
+    margin: 0 auto;
+    padding: 0.5rem;
+    background: #fff;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 12px;
+    color: #000;
+
+    &--58 { width: 58mm; font-size: 10px; }
+    &--80 { width: 80mm; }
+    &--carta { max-width: 190mm; font-size: 14px; }
+
+    table { width: 100%; }
+    td { vertical-align: top; }
+    hr { border-top: 1px dashed #000; opacity: 1; }
+}
+
+@media print {
+    .bs-sidebar, .bs-topbar, .d-print-none, .alert { display: none !important; }
+    .bs-shell { margin-left: 0; }
+    .bs-content { padding: 0; }
+    .card { box-shadow: none; }
+    @page { margin: 5mm; }
+}

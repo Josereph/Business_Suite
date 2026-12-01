@@ -26,6 +26,10 @@ class SchemaConventionsTest extends TestCase
     /** Columnas *_id sin FK, justificadas. */
     private const UNREFERENCED_ID_COLUMNS = [
         'audit_log.subject_id', // referencia polimórfica (subject_type + subject_id)
+        // Libros de kardex y dinero: origen polimórfico tipado por constantes; la
+        // conciliación (business:reconcile) verifica que cada origen exista.
+        'stock_movements.source_id',
+        'financial_movements.source_id',
     ];
 
     public function test_every_business_table_follows_tenant_conventions(): void

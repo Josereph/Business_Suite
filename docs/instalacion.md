@@ -66,7 +66,7 @@ También se puede registrar una empresa desde `/registro`, salvo que `BUSINESS_R
 
 ### Actualizar un entorno anterior a la Entrega B
 
-La Entrega B cambia los privilegios de MySQL: el migrador necesita `GRANT OPTION` y existe el usuario de pruebas `bs_test_app`. Vuelve a ejecutar `.\scripts\windows\db-setup.ps1` (regenera las credenciales en `.env` y `.env.testing`) y después `composer migrate`. La migración inicial de `users` cambió, así que en desarrollo usa `php artisan migrate:fresh --database=mysql_migrator`, seguido de `php artisan db:grant-app` y `php artisan business:sync-catalog`.
+La Entrega B cambia los privilegios de MySQL: el migrador necesita `GRANT OPTION` y existe el usuario de pruebas `bs_test_app`. Vuelve a ejecutar `.\scripts\windows\db-setup.ps1` (regenera las credenciales en `.env` y `.env.testing`) y después `composer migrate`. La migración inicial de `users` cambió: si tu base tenía la versión antigua, crea una base nueva. **No uses `migrate:fresh` en desarrollo: borra todos los datos**, y el sistema lo rechaza fuera de `APP_ENV=testing` (H-010).
 
 ## Separación de entornos
 

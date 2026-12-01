@@ -27,6 +27,7 @@ class CompanyProvisioner
         private readonly CompanyContext $context,
         private readonly PermissionCatalog $catalog,
         private readonly AuditLogger $audit,
+        private readonly CompanyDefaults $defaults,
     ) {}
 
     /**
@@ -52,6 +53,7 @@ class CompanyProvisioner
                 'timezone' => config('business.default_timezone'),
                 'date_format' => config('business.default_date_format'),
                 'locale' => config('business.default_locale'),
+                'prices_include_tax' => true,
                 'status' => Company::STATUS_ACTIVE,
             ])->save();
 
@@ -89,6 +91,8 @@ class CompanyProvisioner
 
                 $pos = new PointOfSale;
                 $pos->forceFill(['branch_id' => $branch->id, 'code' => '0001', 'name' => 'Caja principal', 'status' => PointOfSale::ACTIVE])->save();
+
+                $this->defaults->ensure($company);
 
                 $this->context->set($company, $membership);
                 $this->audit->record('company.created', $company, null, [

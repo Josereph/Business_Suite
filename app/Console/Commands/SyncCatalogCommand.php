@@ -5,6 +5,8 @@ namespace App\Console\Commands;
 use App\Core\Authorization\PermissionCatalog;
 use App\Core\Entitlements\Models\Feature;
 use App\Core\Entitlements\Models\Plan;
+use App\Core\Tenancy\Models\Company;
+use App\Modules\Companies\Services\CompanyDefaults;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -19,10 +21,17 @@ class SyncCatalogCommand extends Command
 
     protected $description = 'Sincroniza permisos, características y el plan provisional de registro';
 
-    public function handle(PermissionCatalog $permissions): int
+    public function handle(PermissionCatalog $permissions, CompanyDefaults $defaults): int
     {
-        DB::transaction(function () use ($permissions): void {
-            $this->info('Permisos: '.$permissions->sync());
+        DB::transaction(function () use ($permissions, $defaults): void {
+            $created = $permissions->sync();
+            $this->info('Permisos: '.count($permissions->all()).' ('.count($created).' nuevos)');
+            $this->info('Permisos nuevos concedidos a roles de plantilla: '.$permissions->grantNewToTemplateRoles($created));
+
+            // Datos iniciales de las empresas existentes (unidades, IVA, métodos de pago, categorías de gasto).
+            foreach (Company::query()->cursor() as $company) {
+                $defaults->ensure($company);
+            }
 
             foreach ((array) config('entitlements.features') as $code => [$type, $name]) {
                 Feature::query()->updateOrCreate(['code' => $code], ['type' => $type, 'name' => $name]);

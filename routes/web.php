@@ -114,4 +114,7 @@ Route::middleware(['auth', 'verified', 'tenant', 'subscription'])->prefix('app')
     });
 
     Route::get('/auditoria', AuditLogController::class)->middleware('can:audit.view')->name('audit.index');
+
+    // Módulos de negocio (catálogo, terceros, inventario, caja, ventas, compras, cuentas, gastos, reportes).
+    require __DIR__.'/business.php';
 });

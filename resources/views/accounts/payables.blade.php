@@ -1,0 +1,7 @@
+@extends('layouts.app')
+@section('title', 'Cuentas por pagar')
+@section('content')
+<x-page-header title="Cuentas por pagar" :subtitle="'Pendiente: $'.\App\Core\Money\Dec::format($total).' · Vencido: $'.\App\Core\Money\Dec::format($overdue)" />
+<form method="GET" class="bs-filters"><select name="status" class="form-select" aria-label="Estado">@foreach (['open' => 'Pendientes', 'overdue' => 'Vencidas', 'paid' => 'Pagadas'] as $k => $t)<option value="{{ $k }}" @selected(($filters['status'] ?? 'open') === $k)>{{ $t }}</option>@endforeach</select><button class="btn btn-outline-secondary">Filtrar</button></form>
+<x-table :heads="['Proveedor', 'Compra', 'Vence', '>Original', '>Saldo', '']" :rows="$payables" empty="No hay cuentas con estos filtros" icon="credit-card-2-back">@foreach ($payables as $p)<tr><td><a href="{{ route('suppliers.show', $p->supplier) }}">{{ $p->supplier->name }}</a></td><td>{{ $p->purchase?->number }}</td><td>{{ $p->due_date->format('d/m/Y') }}@if ($p->daysOverdue() > 0)<span class="badge text-bg-danger ms-1">{{ $p->daysOverdue() }} días</span>@endif</td><td class="bs-num">@money($p->original_amount)</td><td class="bs-num fw-semibold">@money($p->balance)</td><td class="text-end">@if ($p->status === 'open') @can('payables.pay')<a class="btn btn-sm btn-primary" href="{{ route('payables.pay', $p->supplier) }}">Pagar</a>@endcan @endif</td></tr>@endforeach</x-table>
+@endsection

@@ -10,6 +10,8 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Vite;
@@ -45,6 +47,12 @@ class AppServiceProvider extends ServiceProvider
             return $context->has() && $context->membership()?->user_id === $user->id
                 && app(PermissionResolver::class)->allows($ability);
         });
+
+        // migrate:fresh, refresh, reset, rollback y db:wipe solo en pruebas (H-010).
+        DB::prohibitDestructiveCommands(! $this->app->environment('testing'));
+
+        // @money(valor, decimales): formato de presentación, escapado y sin float.
+        Blade::directive('money', fn (string $expression): string => "<?php echo e(\\App\\Core\\Money\\Dec::format({$expression})); ?>");
 
         Password::defaults(fn () => $this->app->isProduction()
             ? Password::min(10)->letters()->numbers()->uncompromised()

@@ -88,7 +88,8 @@ class PageRenderingTest extends TestCase
         $missing = [];
         foreach (Route::getRoutes()->getRoutes() as $route) {
             $name = $route->getName();
-            if (in_array('GET', $route->methods(), true) && $name !== null && ! in_array($name, $exercised, true) && ! str_starts_with($name, 'storage.')) {
+            // Las del área de empresa las recorre BusinessRoutesTest, todas y con datos.
+            if (in_array('GET', $route->methods(), true) && ! in_array('tenant', $route->gatherMiddleware(), true) && $name !== null && ! in_array($name, $exercised, true) && ! str_starts_with($name, 'storage.')) {
                 $missing[] = $name;
             }
         }

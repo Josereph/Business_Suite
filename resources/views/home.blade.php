@@ -2,7 +2,7 @@
 @section('title', 'Inicio')
 
 @section('content')
-<x-page-header :title="$company->trade_name" subtitle="Estado de la empresa y de su plan." />
+<x-page-header :title="$company->trade_name" subtitle="Cómo va el negocio." />
 
 @unless ($operative)
     <div class="alert alert-warning d-flex gap-2" role="alert">
@@ -10,6 +10,10 @@
         <div>La suscripción no está activa. Puedes consultar la información, pero no registrar cambios hasta regularizarla.</div>
     </div>
 @endunless
+
+@if ($dashboard)
+    @include('partials.dashboard')
+@endif
 
 <div class="row g-3 mb-4">
     @foreach ($usage as $u)
@@ -69,7 +73,6 @@
                         @can('users.invite')<a href="{{ route('users.index') }}">Invitar</a>@endcan
                     </li>
                 </ol>
-                <p class="small text-secondary mb-0">Catálogo, inventario, ventas y reportes se habilitarán en esta pantalla a medida que estén disponibles.</p>
             </div>
         </section>
     </div>

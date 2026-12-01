@@ -29,11 +29,20 @@ final class TenantSchema
     /** FK compuesta (company_id, $column) → $on(company_id, id). */
     public static function foreign(Blueprint $table, string $column, string $on, string $onDelete = 'restrict'): void
     {
-        $fk = $table->foreign(['company_id', $column])->references(['company_id', 'id'])->on($on);
+        $fk = $table->foreign(['company_id', $column], self::foreignName($table->getTable(), $column))
+            ->references(['company_id', 'id'])->on($on);
 
         match ($onDelete) {
             'cascade' => $fk->cascadeOnDelete(),
             default => $fk->restrictOnDelete(),
         };
+    }
+
+    /** Nombre de la FK compuesta, dentro del límite de 64 caracteres de MySQL y determinista. */
+    public static function foreignName(string $table, string $column): string
+    {
+        $name = "{$table}_{$column}_cfk";
+
+        return strlen($name) <= 64 ? $name : substr($name, 0, 51).'_'.substr(md5($name), 0, 8).'_cfk';
     }
 }

@@ -16,7 +16,11 @@ use Illuminate\Support\Facades\DB;
 class GrantAppPrivilegesCommand extends Command
 {
     /** Tablas en las que la aplicación solo inserta y lee. */
-    public const APPEND_ONLY = ['audit_log', 'platform_audit_log', 'auth_events', 'subscription_status_history'];
+    public const APPEND_ONLY = [
+        'audit_log', 'platform_audit_log', 'auth_events', 'subscription_status_history',
+        'stock_movements', 'financial_movements', 'price_history', 'tax_rate_history',
+        'payment_allocations', 'supplier_payment_allocations',
+    ];
 
     protected $signature = 'db:grant-app {--connection=mysql_migrator} {--app-user= : usuario de la aplicación (por defecto DB_USERNAME)} {--host=localhost}';
 

@@ -1,0 +1,10 @@
+@extends('layouts.app')
+@section('title', 'Orden '.$order->number)
+@php $open = in_array($order->status, ['open', 'partial'], true); @endphp
+@section('content')
+<x-page-header :title="'Orden de compra #'.$order->number" :subtitle="$order::LABELS[$order->status].' · '.$order->supplier->name.' · '.$order->branch->name" :back="route('purchase-orders.index')"><x-slot:actions><button class="btn btn-outline-secondary" data-print>Imprimir</button>@if ($open) @can('purchases.receive')<a class="btn btn-primary" href="{{ route('purchases.create', ['orden' => $order->ulid]) }}">Recibir mercadería</a>@endcan @endif</x-slot:actions></x-page-header>
+<p>{{ $company->trade_name }} · Elaboró {{ $order->user->name }}@if ($order->expected_date) · Esperada {{ $order->expected_date->format('d/m/Y') }}@endif. {{ $order->notes }}</p>
+<x-table :heads="['Producto', '>Ordenado', '>Recibido', '>Costo', '>Total']">@foreach ($order->lines as $l)<tr><td>{{ $l->product->name }}</td><td class="bs-num">{{ (float) $l->quantity }} {{ $l->product->unit->code }}</td><td class="bs-num">{{ (float) $l->received_quantity }}</td><td class="bs-num">@money($l->unit_cost, 4)</td><td class="bs-num">{{ \App\Core\Money\Dec::format(\App\Core\Money\Dec::of($l->quantity)->multipliedBy($l->unit_cost)) }}</td></tr>@endforeach<tr class="fw-bold"><td colspan="4">Total sin impuesto</td><td class="bs-num">@money($order->total)</td></tr></x-table>
+@if ($receipts->isNotEmpty())<h2 class="h6 mt-4">Recepciones</h2><ul>@foreach ($receipts as $r)<li><a href="{{ route('purchases.show', $r) }}">Compra #{{ $r->number }}</a> · {{ $r->business_date->format('d/m/Y') }}</li>@endforeach</ul>@endif
+@if ($open) @can('purchases.manage')<form method="POST" action="{{ route('purchase-orders.cancel', $order) }}" class="d-flex gap-2 mt-4 d-print-none" data-confirm="¿Cancelar la orden?">@csrf<input name="reason" class="form-control w-auto" placeholder="Motivo" aria-label="Motivo" required><button class="btn btn-outline-danger">Cancelar orden</button></form>@endcan @endif
+@endsection

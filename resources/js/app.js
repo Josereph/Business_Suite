@@ -2,6 +2,8 @@
 // Sin scripts en línea (CSP): el comportamiento se declara con atributos data-*.
 // Las peticiones asíncronas usan Fetch API nativa (sin axios).
 import 'bootstrap';
+import './lines';
+import './pos';
 
 // Confirmación de acciones delicadas: <form data-confirm="¿Seguro?">
 document.addEventListener('submit', (event) => {

@@ -69,7 +69,18 @@ class BranchService
                 throw new UserFacingException('La empresa necesita al menos una sucursal activa.');
             }
 
-            // Los módulos con existencias o cajas agregarán aquí sus comprobaciones (Entregas D y E).
+            if (DB::table('stock_balances')->where('company_id', $branch->company_id)->where('branch_id', $branch->id)->where('quantity', '>', 0)->exists()) {
+                throw new UserFacingException('La sucursal tiene existencias. Transfiérelas o ajústalas antes de archivarla.');
+            }
+
+            if (DB::table('cash_sessions')->where('company_id', $branch->company_id)->where('branch_id', $branch->id)->where('status', 'open')->exists()) {
+                throw new UserFacingException('La sucursal tiene una caja abierta. Ciérrala antes de archivarla.');
+            }
+
+            if (DB::table('transfers')->where('company_id', $branch->company_id)->where('to_branch_id', $branch->id)->where('status', 'dispatched')->exists()) {
+                throw new UserFacingException('Hay transferencias en camino a esta sucursal. Recíbelas antes de archivarla.');
+            }
+
             $branch->forceFill(['status' => Branch::ARCHIVED])->save();
             PointOfSale::query()->where('branch_id', $branch->id)->update(['status' => PointOfSale::ARCHIVED]);
             $this->audit->record('branch.archived', $branch, ['status' => Branch::ACTIVE], ['status' => Branch::ARCHIVED], $reason);

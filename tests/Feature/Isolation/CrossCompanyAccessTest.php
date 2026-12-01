@@ -14,7 +14,6 @@ use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Route;
 use Tests\Support\InteractsWithTenancy;
 use Tests\TestCase;
 
@@ -25,21 +24,11 @@ use Tests\TestCase;
  * de B en cada ruta con parámetros: siempre 404 (igual que un recurso
  * inexistente) y la base de B queda intacta.
  *
- * COVERED lista las rutas cubiertas; test_every_tenant_route_with_parameters_is_covered
- * falla si se agrega una ruta de empresa con parámetros sin cubrirla aquí.
+ * BusinessRoutesTest recorre además TODAS las rutas de empresa automáticamente.
  */
 class CrossCompanyAccessTest extends TestCase
 {
     use InteractsWithTenancy, RefreshDatabase;
-
-    /** Rutas del área de empresa con parámetros cubiertas por esta clase. */
-    private const COVERED = [
-        'branches.show', 'branches.edit', 'branches.update', 'branches.archive', 'branches.restore',
-        'pos.store', 'pos.update', 'pos.archive',
-        'users.edit', 'users.update', 'users.suspend', 'users.reactivate',
-        'invitations.destroy',
-        'roles.edit', 'roles.update', 'roles.destroy',
-    ];
 
     private User $ownerA;
 
@@ -160,24 +149,6 @@ class CrossCompanyAccessTest extends TestCase
             'membership_id' => $memberA->id,
             'role_id' => $this->b['role']->id, // rol de la empresa B
         ]);
-    }
-
-    public function test_every_tenant_route_with_parameters_is_covered(): void
-    {
-        $uncovered = [];
-
-        foreach (Route::getRoutes()->getRoutes() as $route) {
-            $middleware = $route->gatherMiddleware();
-            if (! in_array('tenant', $middleware, true) || $route->parameterNames() === []) {
-                continue;
-            }
-
-            if (! in_array($route->getName(), self::COVERED, true)) {
-                $uncovered[] = $route->getName() ?? $route->uri();
-            }
-        }
-
-        $this->assertSame([], $uncovered, 'Rutas de empresa sin prueba de aislamiento: '.implode(', ', $uncovered));
     }
 
     /** @return array<string, mixed> */

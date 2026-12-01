@@ -10,13 +10,42 @@
     $companyCount = app(\App\Core\Tenancy\MembershipDirectory::class)->activeFor(auth()->user())->count();
     $nav = [
         ['label' => 'Inicio', 'icon' => 'house', 'route' => 'dashboard', 'match' => 'dashboard', 'can' => null],
+        ['label' => 'Punto de venta', 'icon' => 'upc-scan', 'route' => 'pos.terminal', 'match' => 'pos.*', 'can' => 'sales.create'],
+        ['label' => 'Mi caja', 'icon' => 'cash-coin', 'route' => 'cash.mine', 'match' => 'cash.*', 'can' => 'cash.operate'],
+        ['section' => 'Ventas'],
+        ['label' => 'Ventas', 'icon' => 'receipt', 'route' => 'sales.index', 'match' => 'sales.*', 'can' => 'sales.view'],
+        ['label' => 'Cotizaciones', 'icon' => 'file-earmark-text', 'route' => 'quotes.index', 'match' => 'quotes.*', 'can' => 'quotes.manage'],
+        ['label' => 'Clientes', 'icon' => 'person-vcard', 'route' => 'customers.index', 'match' => 'customers.*', 'can' => 'customers.view'],
+        ['label' => 'Cuentas por cobrar', 'icon' => 'wallet2', 'route' => 'receivables.index', 'match' => 'receivables.*', 'can' => 'receivables.view'],
+        ['section' => 'Inventario y compras'],
+        ['label' => 'Productos', 'icon' => 'box-seam', 'route' => 'products.index', 'match' => ['products.*', 'catalog.*'], 'can' => 'catalog.view'],
+        ['label' => 'Existencias', 'icon' => 'boxes', 'route' => 'stock.index', 'match' => ['stock.*', 'adjustments.*', 'transfers.*', 'counts.*'], 'can' => 'inventory.view'],
+        ['label' => 'Compras', 'icon' => 'cart-check', 'route' => 'purchases.index', 'match' => ['purchases.*', 'purchase-orders.*'], 'can' => 'purchases.view'],
+        ['label' => 'Proveedores', 'icon' => 'truck', 'route' => 'suppliers.index', 'match' => 'suppliers.*', 'can' => 'suppliers.view'],
+        ['label' => 'Cuentas por pagar', 'icon' => 'credit-card-2-back', 'route' => 'payables.index', 'match' => 'payables.*', 'can' => 'payables.view'],
+        ['section' => 'Finanzas'],
+        ['label' => 'Gastos', 'icon' => 'receipt-cutoff', 'route' => 'expenses.index', 'match' => 'expenses.*', 'can' => 'expenses.view'],
+        ['label' => 'Reportes', 'icon' => 'bar-chart-line', 'route' => 'reports.show', 'match' => 'reports.*', 'can' => 'reports.view'],
         ['section' => 'Administración'],
         ['label' => 'Empresa', 'icon' => 'building-gear', 'route' => 'company.edit', 'match' => 'company.*', 'can' => 'company.view'],
         ['label' => 'Sucursales', 'icon' => 'shop', 'route' => 'branches.index', 'match' => 'branches.*', 'can' => 'branches.view'],
         ['label' => 'Usuarios', 'icon' => 'people', 'route' => 'users.index', 'match' => 'users.*', 'can' => 'users.view'],
         ['label' => 'Roles y permisos', 'icon' => 'shield-lock', 'route' => 'roles.index', 'match' => 'roles.*', 'can' => 'roles.view'],
+        ['label' => 'Métodos de pago', 'icon' => 'credit-card', 'route' => 'payment-methods.index', 'match' => 'payment-methods.*', 'can' => 'payment_methods.manage'],
         ['label' => 'Auditoría', 'icon' => 'journal-text', 'route' => 'audit.index', 'match' => 'audit.*', 'can' => 'audit.view'],
     ];
+    // Oculta encabezados de sección sin ningún enlace visible.
+    $visible = [];
+    foreach ($nav as $i => $item) {
+        if (isset($item['section'])) {
+            $visible[] = $item;
+        } elseif ($item['can'] === null || auth()->user()->can($item['can'])) {
+            $visible[] = $item;
+        }
+    }
+    $nav = array_values(array_filter($visible, function ($item, $i) use ($visible) {
+        return ! isset($item['section']) || (isset($visible[$i + 1]) && ! isset($visible[$i + 1]['section']));
+    }, ARRAY_FILTER_USE_BOTH));
 @endphp
 <!DOCTYPE html>
 <html lang="es">

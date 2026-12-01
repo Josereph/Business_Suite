@@ -17,7 +17,7 @@ Varias empresas comparten la misma base de datos. Si falla una sola barrera, no 
 | Orden | El middleware `tenant` va antes de `SubstituteBindings` (lista de prioridad en `bootstrap/app.php`). Así, un ULID ajeno da 404 al resolver el modelo | `CrossCompanyAccessTest::test_foreign_ids_respond_404_and_leave_data_untouched` |
 | Consultas | Trait `BelongsToCompany` con un `CompanyScope` que **lanza una excepción** si no hay contexto, y fija el `company_id` al crear. Es inmutable al actualizar | Todas las de aislamiento |
 | Esquema | `TenantSchema` crea `company_id`, `UNIQUE (company_id, id)` y FK compuestas `(company_id, x_id)` | `SchemaConventionsTest` (falla si una tabla nueva no cumple) y `test_database_rejects_cross_company_references` |
-| Cobertura | Toda ruta de empresa con parámetros debe estar en `CrossCompanyAccessTest::COVERED` | `test_every_tenant_route_with_parameters_is_covered` |
+| Cobertura | Una prueba recorre automáticamente todas las rutas de empresa con registros ajenos | `BusinessRoutesTest` |
 | Respuestas | Un recurso ajeno, o de una sucursal no autorizada, responde 404, igual que uno inexistente | Pruebas de aislamiento y de sucursales |
 | Persistencia del contexto | `CompanyContext`, `PermissionResolver` y `EntitlementService` se registran como `scoped`, y el middleware limpia el contexto al terminar | — |
 
@@ -51,5 +51,5 @@ La única omisión del filtro fuera del módulo Platform está en `MembershipDir
 
 ## Consecuencias
 
-- Cada módulo nuevo debe usar `BelongsToCompany` y `TenantSchema`, agregar sus permisos al catálogo y sus rutas con parámetros a la prueba de aislamiento. Si no lo hace, la CI falla.
+- Cada módulo nuevo debe usar `BelongsToCompany` y `TenantSchema`, agregar sus permisos al catálogo y un registro de cada parámetro nuevo a `BuildsBusinessScenario`. Si no lo hace, la CI falla.
 - El esquema exige que el migrador tenga `GRANT OPTION` (`db-setup.ps1` actualizado). Después de migrar hay que ejecutar `db:grant-app`; `composer migrate` lo hace automáticamente.

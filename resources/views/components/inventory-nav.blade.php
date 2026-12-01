@@ -1,0 +1,1 @@
+<x-subnav :items="[['stock.index', 'Existencias', 'stock.*'], ['adjustments.index', 'Ajustes y mermas', 'adjustments.*'], ['transfers.index', 'Transferencias', 'transfers.*'], ['counts.index', 'Conteos físicos', 'counts.*']]" />
