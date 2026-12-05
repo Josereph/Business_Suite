@@ -8,6 +8,7 @@
         'password_reset' => 'Contraseña restablecida', 'password_changed' => 'Contraseña cambiada',
         'email_verified' => 'Correo confirmado', 'session_revoked' => 'Sesión cerrada a distancia',
         'registered' => 'Registro', 'company_switched' => 'Cambio de empresa',
+        'registration_duplicate' => 'Intento de registro con tu correo',
     ];
 @endphp
 

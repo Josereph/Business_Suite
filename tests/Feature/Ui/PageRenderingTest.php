@@ -36,7 +36,7 @@ class PageRenderingTest extends TestCase
             route('branches.index'), route('branches.index', ['status' => 'archived']), route('branches.create'),
             route('branches.show', $branch->ulid), route('branches.edit', $branch->ulid),
             route('users.index'), route('users.index', ['q' => 'a', 'status' => 'active']), route('users.edit', $member->ulid),
-            route('roles.index'), route('roles.create'), route('roles.edit', $role->id),
+            route('roles.index'), route('roles.create'), route('roles.edit', $role->ulid),
             route('audit.index'), route('audit.index', ['action' => 'company', 'from' => '2026-01-01', 'to' => '2026-12-31']),
             route('account.security'), route('companies.select'),
         ];
@@ -72,13 +72,15 @@ class PageRenderingTest extends TestCase
         }
 
         $this->get(route('password.reset', ['token' => 'x', 'email' => 'a@b.test']))->assertOk();
+        $this->get(route('register.sent'))->assertRedirect(route('register'));
+        $this->withSession(['registered_email' => 'a@b.test'])->get(route('register.sent'))->assertOk()->assertSee('a@b.test');
         $this->get(route('dashboard'))->assertRedirect(route('login'));
     }
 
     public function test_every_get_route_is_exercised_by_this_class(): void
     {
         $exercised = [
-            'home', 'login', 'register', 'password.request', 'password.reset', 'dashboard', 'company.edit',
+            'home', 'login', 'register', 'register.sent', 'password.request', 'password.reset', 'dashboard', 'company.edit',
             'branches.index', 'branches.create', 'branches.show', 'branches.edit', 'users.index', 'users.edit',
             'roles.index', 'roles.create', 'roles.edit', 'audit.index', 'account.security', 'companies.select',
             // Cubiertas en otras pruebas: verificación (RegistrationAndLoginTest) e invitaciones (InvitationTest).

@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Sleep;
 use Tests\Support\InteractsWithTenancy;
 use Tests\TestCase;
 
@@ -23,6 +24,7 @@ class RegistrationAndLoginTest extends TestCase
     {
         parent::setUp();
         Notification::fake();
+        Sleep::fake(); // el Timebox del registro no espera de verdad en las pruebas
     }
 
     public function test_registration_provisions_a_complete_company_in_one_transaction(): void
@@ -34,7 +36,8 @@ class RegistrationAndLoginTest extends TestCase
             'password' => 'clave-segura-2026',
             'password_confirmation' => 'clave-segura-2026',
             'terms' => '1',
-        ])->assertRedirect(route('verification.notice'));
+        ])->assertRedirect(route('register.sent'));
+        $this->assertGuest(); // entra con su contraseña tras confirmar el correo
 
         $user = User::query()->where('email', 'ana@example.test')->firstOrFail();
         $this->assertStringStartsWith('$argon2id$', $user->password);
@@ -145,26 +148,31 @@ class RegistrationAndLoginTest extends TestCase
         $this->assertNotSame($token, $stored);
         $this->assertTrue(Hash::check((string) $token, $stored));
 
-        $payload = ['token' => $token, 'email' => $owner->email, 'password' => 'nueva-clave-2026', 'password_confirmation' => 'nueva-clave-2026'];
+        $link = route('password.reset', ['token' => $token, 'email' => $owner->email]);
+        $payload = ['token' => $token, 'password' => 'nueva-clave-2026', 'password_confirmation' => 'nueva-clave-2026'];
+        $this->get($link)->assertOk();
         $this->post(route('password.update'), $payload)->assertRedirect(route('login'));
         $this->assertTrue(Hash::check('nueva-clave-2026', (string) $owner->fresh()?->password));
         $this->assertSame(0, DB::table('sessions')->where('user_id', $owner->id)->count());
 
-        // Segundo uso del mismo token: rechazado.
+        // Segundo uso del mismo token (abriendo otra vez el enlace): rechazado.
         $payload['password'] = $payload['password_confirmation'] = 'otra-clave-2026';
-        $this->post(route('password.update'), $payload)->assertSessionHasErrors('email');
+        $this->get($link)->assertOk();
+        $this->post(route('password.update'), $payload)->assertSessionHasErrors('token');
         $this->assertTrue(Hash::check('nueva-clave-2026', (string) $owner->fresh()?->password));
     }
 
     public function test_expired_reset_tokens_are_rejected(): void
     {
         [$owner] = $this->createCompany();
-        $token = Password::broker()->createToken($owner);
+        $token = Password::createToken($owner);
+        $this->get(route('password.reset', ['token' => $token, 'email' => $owner->email]))->assertOk();
         $this->travel(61)->minutes();
 
         $this->post(route('password.update'), [
-            'token' => $token, 'email' => $owner->email, 'password' => 'nueva-clave-2026', 'password_confirmation' => 'nueva-clave-2026',
-        ])->assertSessionHasErrors('email');
+            'token' => $token, 'password' => 'nueva-clave-2026', 'password_confirmation' => 'nueva-clave-2026',
+        ])->assertSessionHasErrors('token');
+        $this->assertFalse(Hash::check('nueva-clave-2026', (string) $owner->fresh()?->password));
     }
 
     public function test_changing_password_closes_other_sessions_and_sessions_can_be_revoked(): void

@@ -36,11 +36,12 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/registro', [RegisterController::class, 'create'])->name('register');
     Route::post('/registro', [RegisterController::class, 'store'])->middleware('throttle:register')->name('register.store');
+    Route::get('/registro/enviado', [RegisterController::class, 'sent'])->name('register.sent');
 
     Route::get('/recuperar', [PasswordResetController::class, 'request'])->name('password.request');
     Route::post('/recuperar', [PasswordResetController::class, 'email'])->middleware('throttle:auth-mail')->name('password.email');
     Route::get('/restablecer/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
-    Route::post('/restablecer', [PasswordResetController::class, 'update'])->middleware('throttle:auth-mail')->name('password.update');
+    Route::post('/restablecer', [PasswordResetController::class, 'update'])->middleware('throttle:password-reset')->name('password.update');
 });
 
 // Invitaciones: accesibles con o sin sesión.

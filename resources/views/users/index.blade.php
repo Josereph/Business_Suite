@@ -76,7 +76,7 @@
             <div class="mb-3">
                 <label for="inv-role" class="form-label">Rol</label>
                 <select id="inv-role" name="role" class="form-select" required>
-                    @foreach ($roles as $r)<option value="{{ $r->id }}" @selected((int) old('role') === $r->id)>{{ $r->name }}</option>@endforeach
+                    @foreach ($roles as $r)<option value="{{ $r->ulid }}" @selected(old('role') === $r->ulid)>{{ $r->name }}</option>@endforeach
                 </select>
             </div>
             @include('users.partials.branch-picker', ['allBranches' => (bool) old('all_branches', true), 'selectedBranches' => old('branches', [])])

@@ -31,6 +31,9 @@ class AuthEventLogger
 
     public const REGISTERED = 'registered';
 
+    /** Alguien intentó registrarse con un correo que ya tiene cuenta. */
+    public const REGISTRATION_DUPLICATE = 'registration_duplicate';
+
     public const COMPANY_SWITCHED = 'company_switched';
 
     public function __construct(private readonly Request $request) {}

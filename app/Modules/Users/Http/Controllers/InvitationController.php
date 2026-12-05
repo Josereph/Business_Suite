@@ -17,14 +17,14 @@ class InvitationController extends Controller
     {
         $data = $request->validate([
             'email' => ['required', 'email:rfc', 'max:191'],
-            'role' => ['required', 'integer'],
+            'role' => ['required', 'string', 'ulid'],
             'all_branches' => ['boolean'],
             'branches' => ['array'],
             'branches.*' => ['integer'],
         ]);
 
-        // El rol se resuelve dentro de la empresa del contexto: un id ajeno da 404.
-        $role = Role::query()->findOrFail((int) $data['role']);
+        // El rol se resuelve por su ULID dentro de la empresa del contexto: uno ajeno da 404.
+        $role = Role::query()->where('ulid', (string) $data['role'])->firstOrFail();
 
         $invitation = $this->invitations->invite(
             $data['email'],

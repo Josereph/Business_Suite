@@ -4,6 +4,7 @@ namespace App\Modules\Users\Http\Controllers;
 
 use App\Core\Authorization\Models\Role;
 use App\Core\Authorization\PermissionResolver;
+use App\Core\Support\UserFacingException;
 use App\Core\Tenancy\CompanyContext;
 use App\Core\Tenancy\Models\Membership;
 use App\Http\Controllers\Controller;
@@ -64,15 +65,23 @@ class MemberController extends Controller
     {
         $data = $request->validate([
             'roles' => ['required', 'array', 'min:1'],
-            'roles.*' => ['integer'],
+            'roles.*' => ['string', 'ulid'],
             'all_branches' => ['boolean'],
             'branches' => ['array'],
             'branches.*' => ['integer'],
         ]);
 
+        // Los roles llegan por su ULID público y se resuelven dentro de la empresa del contexto.
+        $ulids = array_values(array_unique(array_map('strval', $data['roles'])));
+        $roleIds = array_values(Role::query()->whereIn('ulid', $ulids)->pluck('id')->map(fn ($id): int => (int) $id)->all());
+
+        if (count($roleIds) !== count($ulids)) {
+            throw new UserFacingException('Selecciona al menos un rol válido.');
+        }
+
         $this->access->updateMembership(
             $member,
-            array_map('intval', $data['roles']),
+            $roleIds,
             $request->boolean('all_branches'),
             array_map('intval', $data['branches'] ?? []),
         );

@@ -2,6 +2,7 @@
 
 namespace App\Core\Authorization\Models;
 
+use App\Core\Support\HasPublicUlid;
 use App\Core\Tenancy\Concerns\BelongsToCompany;
 use App\Core\Tenancy\Models\Membership;
 use Illuminate\Database\Eloquent\Collection;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * incluidos los que se agreguen al catálogo en el futuro.
  *
  * @property int $id
+ * @property string $ulid
  * @property int $company_id
  * @property string|null $template_code
  * @property string $name
@@ -22,7 +24,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  */
 class Role extends Model
 {
-    use BelongsToCompany;
+    use BelongsToCompany, HasPublicUlid;
 
     protected $fillable = ['name', 'description'];
 

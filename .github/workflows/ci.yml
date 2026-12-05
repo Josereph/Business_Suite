@@ -82,6 +82,27 @@ jobs:
           coverage: none
           tools: composer:v2
 
+      # BackupTest usa mysqldump y mysql. El cliente que trae Ubuntu 24.04 es 8.0 y el servidor
+      # es 8.4: se instala el cliente oficial 8.4.13 (el mismo del entorno Windows), verificado
+      # por SHA-256. El hash se fijó tras validar la firma PGP de MySQL Release Engineering
+      # (BCA4 3417 C3B4 85DD 128E C6D4 B7B3 B788 A8D3 785C) el 04-12-2026.
+      - name: Cliente MySQL 8.4 para respaldos (igual al servidor)
+        env:
+          MYSQL_CLIENT_VERSION: 8.4.13
+          MYSQL_CLIENT_SHA256: 5dfbb764f731df40ef9e4f5d69aed32bdac8ba1af20bd96b7d40a942d83d4ed2
+        run: |
+          set -euo pipefail
+          file="mysql-${MYSQL_CLIENT_VERSION}-linux-glibc2.28-x86_64-minimal.tar.xz"
+          dir="${RUNNER_TEMP}/mysql-${MYSQL_CLIENT_VERSION}"
+          curl -fsSL --retry 3 -o "${RUNNER_TEMP}/${file}" "https://cdn.mysql.com/Downloads/MySQL-8.4/${file}" \
+            || curl -fsSL --retry 3 -o "${RUNNER_TEMP}/${file}" "https://downloads.mysql.com/archives/get/p/23/file/${file}"
+          echo "${MYSQL_CLIENT_SHA256}  ${RUNNER_TEMP}/${file}" | sha256sum -c -
+          mkdir -p "${dir}"
+          tar -xJf "${RUNNER_TEMP}/${file}" -C "${dir}" --strip-components=1 --wildcards '*/bin/mysql' '*/bin/mysqldump' '*/lib/private/*'
+          "${dir}/bin/mysqldump" --version
+          "${dir}/bin/mysql" --version
+          echo "BACKUP_TEST_MYSQL_BIN=${dir}/bin" >> "${GITHUB_ENV}"
+
       - name: Validar composer.json
         run: composer validate --strict --no-check-publish
 

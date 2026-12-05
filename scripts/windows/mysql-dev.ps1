@@ -73,9 +73,16 @@ switch ($Action) {
         # Contraseña aleatoria de 32 caracteres para root.
         $bytes = New-Object byte[] 24; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
         $pw = [Convert]::ToBase64String($bytes) -replace '[+/=]', 'x'
-        & (Join-Path $bin 'mysql.exe') -uroot --skip-password "-h127.0.0.1" "-P$Port" -e "ALTER USER 'root'@'localhost' IDENTIFIED BY '$pw';"
+        # H-007: la sentencia viaja por la entrada estándar, nunca como argumento: la línea de
+        # comandos de un proceso es visible para otros procesos del equipo (Administrador de
+        # tareas, WMI) y MySQL advierte "Using a password on the command line interface can be insecure".
+        # Sin -p ni --skip-password: root aún no tiene contraseña y --skip-password también
+        # provoca la advertencia de contraseña en la línea de comandos.
+        "ALTER USER 'root'@'localhost' IDENTIFIED BY '$pw';" | & (Join-Path $bin 'mysql.exe') --no-defaults -uroot "-h127.0.0.1" "-P$Port"
         if ($LASTEXITCODE -ne 0) { throw 'No se pudo fijar la contraseña de root' }
         Set-Content -Path $rootPwFile -Value $pw -NoNewline -Encoding ascii
+        # Solo el usuario actual puede leer el archivo (sin permisos heredados).
+        & icacls $rootPwFile /inheritance:r /grant:r "$($env:USERNAME):(R,W)" | Out-Null
         Write-Host "Contraseña de root guardada en $rootPwFile"
     }
     'start' {

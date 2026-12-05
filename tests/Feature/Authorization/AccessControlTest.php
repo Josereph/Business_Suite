@@ -76,12 +76,12 @@ class AccessControlTest extends TestCase
 
         // Un administrador no puede hacerse propietario.
         $this->actingInCompany($admin, $company)
-            ->put(route('users.update', $adminMembership->ulid), ['roles' => [$ownerRole->id], 'all_branches' => 1])
+            ->put(route('users.update', $adminMembership->ulid), ['roles' => [$ownerRole->ulid], 'all_branches' => 1])
             ->assertSessionHas('error');
 
         // El único propietario no puede quitarse el rol.
         $this->actingInCompany($owner, $company)
-            ->put(route('users.update', $ownerMembership->ulid), ['roles' => [$adminRole->id], 'all_branches' => 1])
+            ->put(route('users.update', $ownerMembership->ulid), ['roles' => [$adminRole->ulid], 'all_branches' => 1])
             ->assertSessionHas('error');
 
         // Ni ser suspendido por un administrador.
@@ -93,10 +93,10 @@ class AccessControlTest extends TestCase
 
         // Con un segundo propietario, sí puede dejar de serlo.
         $this->actingInCompany($owner, $company)
-            ->put(route('users.update', $adminMembership->ulid), ['roles' => [$ownerRole->id], 'all_branches' => 1])
+            ->put(route('users.update', $adminMembership->ulid), ['roles' => [$ownerRole->ulid], 'all_branches' => 1])
             ->assertSessionHas('status');
         $this->actingInCompany($owner, $company)
-            ->put(route('users.update', $ownerMembership->ulid), ['roles' => [$adminRole->id], 'all_branches' => 1])
+            ->put(route('users.update', $ownerMembership->ulid), ['roles' => [$adminRole->ulid], 'all_branches' => 1])
             ->assertSessionHas('status');
         $this->assertSame(2, $this->auditCount($company, 'membership.updated'));
     }

@@ -28,11 +28,11 @@
             <fieldset class="card-body" @disabled(! auth()->user()->can('users.manage'))>
                 <h2 class="h6 mb-3">Roles</h2>
                 <div class="bs-checklist mb-4">
-                    @php $current = old('roles', $member->roles->pluck('id')->all()); @endphp
+                    @php $current = array_map('strval', (array) old('roles', $member->roles->pluck('ulid')->all())); @endphp
                     @foreach ($roles as $r)
                         <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="roles[]" value="{{ $r->id }}" id="role-{{ $r->id }}" @checked(in_array($r->id, array_map('intval', $current), true))>
-                            <label class="form-check-label" for="role-{{ $r->id }}">{{ $r->name }} @if ($r->description)<span class="text-secondary small">— {{ $r->description }}</span>@endif</label>
+                            <input class="form-check-input" type="checkbox" name="roles[]" value="{{ $r->ulid }}" id="role-{{ $r->ulid }}" @checked(in_array($r->ulid, $current, true))>
+                            <label class="form-check-label" for="role-{{ $r->ulid }}">{{ $r->name }} @if ($r->description)<span class="text-secondary small">— {{ $r->description }}</span>@endif</label>
                         </div>
                     @endforeach
                 </div>

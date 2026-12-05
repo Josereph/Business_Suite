@@ -30,7 +30,7 @@ class InvitationTest extends TestCase
         $role = $this->inCompany($company, fn () => Role::query()->where('template_code', $template)->firstOrFail());
 
         $this->actingInCompany($owner, $company)
-            ->post(route('invitations.store'), ['email' => $email, 'role' => $role->id, 'all_branches' => 1])
+            ->post(route('invitations.store'), ['email' => $email, 'role' => $role->ulid, 'all_branches' => 1])
             ->assertSessionHas('status');
 
         $token = '';
@@ -112,12 +112,12 @@ class InvitationTest extends TestCase
 
         foreach (range(1, 4) as $i) {
             $this->actingInCompany($owner, $company)
-                ->post(route('invitations.store'), ['email' => "v{$i}@example.test", 'role' => $role->id, 'all_branches' => 1])
+                ->post(route('invitations.store'), ['email' => "v{$i}@example.test", 'role' => $role->ulid, 'all_branches' => 1])
                 ->assertSessionHas('status');
         }
 
         $this->actingInCompany($owner, $company)
-            ->post(route('invitations.store'), ['email' => 'v5@example.test', 'role' => $role->id, 'all_branches' => 1])
+            ->post(route('invitations.store'), ['email' => 'v5@example.test', 'role' => $role->ulid, 'all_branches' => 1])
             ->assertSessionHas('error');
 
         $this->assertSame(4, DB::table('invitations')->where('company_id', $company->id)->count());

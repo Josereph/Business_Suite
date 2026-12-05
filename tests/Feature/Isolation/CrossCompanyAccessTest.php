@@ -85,15 +85,15 @@ class CrossCompanyAccessTest extends TestCase
         $as()->post(route('pos.archive', $b['pos']->ulid), ['reason' => 'x'])->assertNotFound();
 
         $as()->get(route('users.edit', $b['member']->ulid))->assertNotFound();
-        $as()->put(route('users.update', $b['member']->ulid), ['roles' => [1], 'all_branches' => 1])->assertNotFound();
+        $as()->put(route('users.update', $b['member']->ulid), ['roles' => ['01ARZ3NDEKTSV4RRFFQ69G5FAV'], 'all_branches' => 1])->assertNotFound();
         $as()->post(route('users.suspend', $b['member']->ulid), ['reason' => 'x'])->assertNotFound();
         $as()->post(route('users.reactivate', $b['member']->ulid))->assertNotFound();
 
         $as()->delete(route('invitations.destroy', $b['invitation']->ulid))->assertNotFound();
 
-        $as()->get(route('roles.edit', $b['role']->id))->assertNotFound();
-        $as()->put(route('roles.update', $b['role']->id), ['name' => 'Tomado', 'permissions' => []])->assertNotFound();
-        $as()->delete(route('roles.destroy', $b['role']->id))->assertNotFound();
+        $as()->get(route('roles.edit', $b['role']->ulid))->assertNotFound();
+        $as()->put(route('roles.update', $b['role']->ulid), ['name' => 'Tomado', 'permissions' => []])->assertNotFound();
+        $as()->delete(route('roles.destroy', $b['role']->ulid))->assertNotFound();
 
         $this->assertSame($b['snapshot'], $this->inCompany($this->companyB, fn () => $this->snapshot()), 'Los datos de la empresa B cambiaron.');
     }
@@ -104,14 +104,14 @@ class CrossCompanyAccessTest extends TestCase
 
         // Invitar con un rol de otra empresa.
         $this->actingInCompany($this->ownerA, $this->companyA)
-            ->post(route('invitations.store'), ['email' => 'x@a.test', 'role' => $b['role']->id, 'all_branches' => 1])
+            ->post(route('invitations.store'), ['email' => 'x@a.test', 'role' => $b['role']->ulid, 'all_branches' => 1])
             ->assertNotFound();
 
         // Asignar a un usuario propio un rol y una sucursal de otra empresa.
         $memberA = $this->inCompany($this->companyA, fn () => Membership::query()->firstOrFail());
         $this->actingInCompany($this->ownerA, $this->companyA)
             ->from(route('users.edit', $memberA->ulid))
-            ->put(route('users.update', $memberA->ulid), ['roles' => [$b['role']->id], 'all_branches' => 0, 'branches' => [$b['branch']->id]])
+            ->put(route('users.update', $memberA->ulid), ['roles' => [$b['role']->ulid], 'all_branches' => 0, 'branches' => [$b['branch']->id]])
             ->assertRedirect()->assertSessionHas('error');
 
         $this->assertSame(0, DB::table('membership_roles')->where('company_id', $this->companyA->id)->where('role_id', $b['role']->id)->count());

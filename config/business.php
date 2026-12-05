@@ -30,6 +30,14 @@ return [
     // Registro público de empresas (Fase 0: se construye antes y se abre al público en la fase comercial).
     'registration_open' => (bool) env('BUSINESS_REGISTRATION_OPEN', true),
 
+    // Duración mínima de la respuesta del registro: iguala el caso "correo nuevo" (aprovisiona la
+    // empresa) con el caso "correo existente" (solo avisa), para no revelar cuáles tienen cuenta.
+    'registration_min_duration_ms' => (int) env('BUSINESS_REGISTRATION_MIN_MS', 1500),
+
+    // Dispositivos de confianza en el inicio de sesión: un navegador donde el usuario ya entró
+    // (o restableció su contraseña) no queda bloqueado por los intentos fallidos de terceros.
+    'trusted_device_days' => (int) env('BUSINESS_TRUSTED_DEVICE_DAYS', 180),
+
     /*
     | Escalas numéricas aprobadas (Fase 0, sección 4). Cualquier cambio requiere ADR.
     */

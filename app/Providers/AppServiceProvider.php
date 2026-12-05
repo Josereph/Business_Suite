@@ -66,6 +66,12 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(10)->by('auth-mail-ip:'.$request->ip()),
         ]);
 
+        // Guardar la nueva contraseña: el correo ya no viaja en el formulario, se limita por enlace e IP.
+        RateLimiter::for('password-reset', fn (Request $request) => [
+            Limit::perMinute(5)->by('pw-reset-token:'.hash('sha256', (string) $request->input('token'))),
+            Limit::perMinute(10)->by('pw-reset-ip:'.$request->ip()),
+        ]);
+
         RateLimiter::for('register', fn (Request $request) => Limit::perHour(10)->by('register:'.$request->ip()));
 
         RateLimiter::for('invitations', fn (Request $request) => Limit::perMinute(20)->by('inv:'.$request->ip()));

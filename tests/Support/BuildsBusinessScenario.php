@@ -67,7 +67,7 @@ trait BuildsBusinessScenario
 
         $map = [
             'branch' => $main->ulid, 'pointOfSale' => PointOfSale::query()->firstOrFail()->ulid, 'member' => $member->ulid,
-            'invitation' => $invitation->ulid, 'role' => $role->id, 'product' => $product->ulid, 'presentation' => $presentation->ulid,
+            'invitation' => $invitation->ulid, 'role' => $role->ulid, 'product' => $product->ulid, 'presentation' => $presentation->ulid,
             'ulid' => (string) $category->getAttribute('ulid'), 'tax' => Tax::query()->firstOrFail()->ulid, 'customer' => $customer->ulid,
             'supplier' => $supplier->ulid, 'adjustment' => StockAdjustment::query()->firstOrFail()->ulid, 'transfer' => $transfer->ulid,
             'count' => $count->ulid, 'session' => $session->ulid, 'method' => $this->method('TARJETA')->ulid, 'held' => $held->ulid,

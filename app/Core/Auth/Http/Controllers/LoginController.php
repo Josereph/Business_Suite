@@ -3,6 +3,7 @@
 namespace App\Core\Auth\Http\Controllers;
 
 use App\Core\Auth\AuthEventLogger;
+use App\Core\Auth\TrustedDevices;
 use App\Core\Tenancy\Middleware\ResolveCompanyContext;
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -18,8 +19,12 @@ use Illuminate\View\View;
  * Inicio y cierre de sesión.
  *
  * - Respuesta genérica: no revela si el correo existe.
- * - Límite por cuenta+IP (5 intentos) con bloqueo creciente, y límite por cuenta
- *   (10 fallos en 15 min) que bloquea 15 minutos aunque cambie la IP.
+ * - Límite por cuenta+cliente (5 intentos) con bloqueo creciente. El cliente es la IP o,
+ *   si el navegador es de confianza para la cuenta (TrustedDevices), ese dispositivo.
+ * - Límite por cuenta (10 fallos en 15 min desde cualquier IP) que bloquea solo a los
+ *   navegadores que no son de confianza: un atacante no puede dejar fuera al dueño de la
+ *   cuenta fallando a propósito con su correo. En un equipo nuevo basta restablecer la
+ *   contraseña, que marca ese navegador como de confianza.
  * - Rotación del identificador de sesión al entrar (contra fijación de sesión).
  */
 class LoginController extends Controller
@@ -28,7 +33,10 @@ class LoginController extends Controller
 
     private const PER_ACCOUNT = 10;
 
-    public function __construct(private readonly AuthEventLogger $events) {}
+    public function __construct(
+        private readonly AuthEventLogger $events,
+        private readonly TrustedDevices $devices,
+    ) {}
 
     public function create(): View
     {
@@ -43,20 +51,28 @@ class LoginController extends Controller
         ]);
 
         $email = mb_strtolower($credentials['email']);
-        $pairKey = 'login-pair:'.hash('sha256', $email.'|'.$request->ip());
-        $accountKey = 'login-account:'.hash('sha256', $email);
-        $lockKey = 'login-lock-level:'.hash('sha256', $email.'|'.$request->ip());
+        $user = User::query()->where('email', $email)->first();
 
-        if (RateLimiter::tooManyAttempts($pairKey, self::PER_PAIR) || RateLimiter::tooManyAttempts($accountKey, self::PER_ACCOUNT)) {
-            $seconds = max(RateLimiter::availableIn($pairKey), RateLimiter::availableIn($accountKey));
+        // En un dispositivo de confianza para esta cuenta, el límite es solo del dispositivo:
+        // los fallos de terceros (otras IP, otros navegadores) no lo bloquean.
+        $device = $user !== null ? $this->devices->deviceFor($request, $user) : null;
+        $client = $device !== null ? 'device:'.$device : 'ip:'.$request->ip();
+        $pairKey = 'login-pair:'.hash('sha256', $email.'|'.$client);
+        $lockKey = 'login-lock-level:'.hash('sha256', $email.'|'.$client);
+        $accountKey = 'login-account-untrusted:'.hash('sha256', $email);
+
+        $blocked = RateLimiter::tooManyAttempts($pairKey, self::PER_PAIR)
+            || ($device === null && RateLimiter::tooManyAttempts($accountKey, self::PER_ACCOUNT));
+
+        if ($blocked) {
+            $seconds = max(RateLimiter::availableIn($pairKey), $device === null ? RateLimiter::availableIn($accountKey) : 0);
             $this->events->log(AuthEventLogger::LOCKOUT, null, $email);
 
             throw ValidationException::withMessages([
-                'email' => 'Demasiados intentos. Espera '.ceil($seconds / 60).' minuto(s) e inténtalo de nuevo.',
+                'email' => 'Demasiados intentos. Espera '.ceil($seconds / 60).' minuto(s) e inténtalo de nuevo, o restablece tu contraseña.',
             ]);
         }
 
-        $user = User::query()->where('email', $email)->first();
         $valid = Auth::validate(['email' => $email, 'password' => $credentials['password']]);
 
         if ($user === null) {
@@ -68,7 +84,10 @@ class LoginController extends Controller
             // Espera creciente: cada bloqueo consecutivo duplica la duración (1, 2, 4… hasta 32 min).
             $level = (int) RateLimiter::attempts($lockKey);
             $attempts = RateLimiter::hit($pairKey, 60 * (2 ** min($level, 5)));
-            RateLimiter::hit($accountKey, 15 * 60);
+
+            if ($device === null) {
+                RateLimiter::hit($accountKey, 15 * 60);
+            }
 
             if ($attempts >= self::PER_PAIR) {
                 RateLimiter::hit($lockKey, 24 * 3600);
@@ -81,6 +100,7 @@ class LoginController extends Controller
 
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
+        $this->devices->trust($request, $user);
 
         RateLimiter::clear($pairKey);
         RateLimiter::clear($lockKey);

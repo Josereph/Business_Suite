@@ -24,7 +24,7 @@ class BusinessRoutesTest extends TestCase
 
     /** Cuerpos válidos: el 404 debe venir del registro ajeno, no de la validación. */
     private const BODY = [
-        'reason' => 'x', 'code' => 'X001', 'name' => 'X', 'roles' => [1], 'all_branches' => 1, 'type' => 'product', 'sku' => 'X', 'price' => '1',
+        'reason' => 'x', 'code' => 'X001', 'name' => 'X', 'roles' => ['01ARZ3NDEKTSV4RRFFQ69G5FAV'], 'all_branches' => 1, 'type' => 'product', 'sku' => 'X', 'price' => '1',
         'tax_treatment' => 'exempt', 'unit' => '01ARZ3NDEKTSV4RRFFQ69G5FAV', 'factor' => '2', 'rate_percent' => '1', 'kind' => 'person', 'body' => 'x',
         'received' => ['1' => '1'], 'counted' => ['1' => '1'], 'refund_type' => 'cash', 'idempotency_key' => 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
         'items' => ['1' => ['quantity' => '1']], 'valid_until' => '2099-01-01', 'quantities' => ['1' => '1'], 'method' => '01ARZ3NDEKTSV4RRFFQ69G5FAV', 'amount' => '1',
